@@ -5,8 +5,252 @@
   <subtitle>每日两次的 Hacker News 摘要，每篇文章一条。</subtitle>
   <link rel="self" type="application/atom+xml" href="https://hn.due.io/feed/stories-zh-cn.xml"/>
   <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/"/>
-  <updated>2026-12-20T07:59:59+00:00</updated>
+  <updated>2026-12-20T19:59:59+00:00</updated>
   <author><name>Hacker News 摘要</name></author>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50979897-zh-cn</id>
+    <title>3FS：高性能分布式文件系统</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-1"/>
+    <published>2026-12-20T19:59:59+00:00</published>
+    <updated>2026-12-20T19:59:59+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 1 名 · &lt;a href="https://github.com/deepseek-ai/3fs"&gt;github.com&lt;/a&gt; · 120 分 · 31 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50979897"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: 3FS: High Performance Distributed Filesystem&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;链接页面是 deepseek-ai/3FS 的 GitHub README，即 DeepSeek 开源的 Fire-Flyer File System，用于 AI 训练与推理：跨数百个节点使用 SSD 与 RDMA，通过带配额查询的链式复制（Chain Replication with Apportioned Queries，CRAQ）实现强一致性，在 FoundationDB 上保存无状态元数据，并提供 FUSE 以及用户态环形缓冲区接口（USRBIO）。此处展示的是 vnext 分支的版本，它新增了纠删码（erasure coding）和一个专用的 KVCache 客户端，该客户端通过存储服务的 chunk API 与之通信，而不是把 KVCache 存成普通文件。文中引用的生产数据：一个 240 节点集群（每节点 96 核、12×96GB DDR5、20×30.72TB PCIe 5.0 SSD、2×400Gbps RDMA 网卡）平均读带宽 0.96 TiB/s（峰值 4.67 TiB/s），写带宽 0.25 TiB/s（在约 6 秒的 checkpoint 突发期间峰值约 3 TiB/s）；另有专用实例由 300 个节点承载约 100 PiB 的 KVCache，平均读带宽 6.3 TiB/s（峰值 10.8 TiB/s），请求延迟中位数 14.7 ms，在 DeepSeek-V4-Flash 和 V4-Pro 上的命中率为 95.0–97.6%。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 讨论串中有相当一部分在谈这个仓库的历史：一位评论者指出该项目两年前就被发过，并困惑地发现只有三次提交；其他人纠正他说这是 vnext 分支而非 main，main 有 123 次提交、跨越约两年。另一位评论者认为它「像是一堆 AI 垃圾（slop）」——白皮书没有署名作者、只有三次提交——并问人们如何区分一个经过实战检验的系统与生成出来的文本；几位的回应是：面向公开版本压缩提交历史很常见，而 DeepSeek 显然已在生产环境中为自己公司的推理运行这套系统。技术方面，一位评论者粗略看了下带宽，认为相对于 SSD 的原始数量偏低；另一位指出 SSD 磨损是作为缓存层的一个顾虑（答复是：使用高耐久度的企业级硬盘）；还有几位觉得 100 PiB 的 KV 缓存本身就令人惊讶。最有实质内容的比较是与 Google GFS 的对比：3FS 暴露了一个类 POSIX 接口，客户端与单个负责处理复制的 chunk server 通信，并且有一条 RDMA 快速路径——但同一位评论者认为在训练中峰值带宽不如尾延迟和瞬时不可用问题重要，并称赞了基于 FoundationDB 的元数据避免了单一主节点。一位评论者问 3FS 如何处理 incast；他指出该设计限制了在途操作数并对请求进行限速，而这只有在两端都受控时才有可能，不像在 S3 的 HTTP 1.1 over TLS 上构建那样。线程中还穿插了一些政治和玩笑式的跑题内容（中美开源之争、「Free Flyer File System」、AI 末日论）。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980173"&gt;titzer&lt;/a&gt;: titzer 认为三次提交加上一份没有作者的白皮书让这个项目「闻起来像 slop」，并质疑人们如何区分真正经过工程设计、优化和实战检验的代码与生成出来的输出。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980341"&gt;QuantumNomad_&lt;/a&gt;: QuantumNomad_ 纠正了对提交历史的担忧：这是 vnext 分支，而先前的默认分支 main 拥有更久远、完整的提交历史。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980562"&gt;jeffbee&lt;/a&gt;: jeffbee 将 3FS 与 GFS 作对比（类 POSIX 的接口层面、客户端与单个负责处理的 chunk server 通信以完成复制、RDMA 快速路径），但认为对训练而言，尾延迟和瞬时不可用比峰值带宽更重要；C27/C28 补充说 FoundationDB 避免了 GFS 的单一元数据主节点。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50952276-zh-cn</id>
+    <title>Mistral 5 架构笔记</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-2"/>
+    <published>2026-12-20T19:59:58+00:00</published>
+    <updated>2026-12-20T19:59:58+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 2 名 · &lt;a href="https://sebastianraschka.com/blog/2026/mistral-5-architecture-notes.html"&gt;sebastianraschka.com&lt;/a&gt; · 146 分 · 7 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50952276"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Mistral 5 Architecture Notes&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;Sebastian Raschka 关于 Mistral 新发布的 Mistral 5 系列的架构笔记，包括 Mistral 5 Flash（422B-A24B）和 Mistral 5 Nano（95B-A7B），两者与 NVIDIA 的 Nemotron 团队在 DSX AI Factory Platform 上联合预训练。他解释了这一混合设计：Nano 的 40 个解码器块中只有 8 个使用 softmax 注意力（多查询注意力，加上一个 DeepSeek-Sparse-Attention 风格的索引器，最多选择 2,048 个 token，并在各查询头之间共享），其余 32 个使用 Gated DeltaProduct；Shortcut Latent MoE 在 1,536 维而非 5,632 维中路由专家，同时让 11 个激活专家中的 10 个与注意力并行运行。在 Artificial Analysis 的基准测试中，Flash 在 Intelligence Index 上大致与 DeepSeek V4.1 Flash 1214 持平（40.38 对 40.64；Nano 为 35.64），但在 Coding Agent Index 上落后近 6 分（Mistral Vibe 中为 43.07，DeepSeek 在其自有 harness 中为 48.99）；他还测量了 Nano 在 DGX Spark 上通过 llama.cpp 运行 1M 上下文时约为 22 tokens/sec，占用 77.5 GiB RAM。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 该讨论串规模不大，内容多为技术性。一位评论者指责 AA 的数据无效，因为 DeepSeek 在约 41% 的 Terminal-Bench-Science 尝试中未做压缩就耗尽了上下文，但另一人指出文章本身就标注了这一注意事项。一位在生产环境中自行托管该模型的从业者表示，Spark 上 22 t/s 的数字似乎偏低——他在两台 Spark 上通过一个负载均衡 API 代理得到约 63 t/s，并形容它是「装在盒子里的 Claude，只是写作风格讨喜得多」；当被问到用的是哪个代理时，有人推荐了 Bifrost。其他人质疑其收益：让注意力与 MoE 并行运行很巧妙，但 Flash 的激活参数为 24B，而 DeepSeek v4.1 Flash 为 8–16B，且每 token 的 KV cache 约为后者的 5 倍，却没有明显更聪明，因此它看起来更像是一个面向本地部署的方案。还有一位评论者问为什么没有提到 hyper-connections，并得出结论：这套架构是一堆效率上的妥协，其结构用户最终可能会真切感受到。讨论没有形成明确共识。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980314"&gt;rsolva&lt;/a&gt;: 声称有一手生产经验：约 63 t/s（而非 22），两台 DGX Spark 置于一个负载均衡 API 代理之后，KV cache 空间充裕，而且他更喜欢它的文风而非 Claude 的。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980604"&gt;ismailmaj&lt;/a&gt;: 认为这种并行很有趣，但代价不划算——激活参数 24B 对 8–16B，每 token 的 KV cache 约 5 倍，而且相比 DeepSeek v4.1 Flash 没有明显的智能优势。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980333"&gt;impossiblefork&lt;/a&gt;: 追问为什么没有提到 hyper-connections，并认为这些细节表明这是一堆效率妥协，用户在实际使用中可能会真切感受到。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50977627-zh-cn</id>
+    <title>Ask HN：你对2027年的预测是什么？</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-3"/>
+    <published>2026-12-20T19:59:57+00:00</published>
+    <updated>2026-12-20T19:59:57+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 4 名 · 文字帖 · 137 分 · 234 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50977627"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Ask HN: What are your predictions for 2027?&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;这是csomar发布的一篇文字帖，向Hacker News征集对2027年的预测，要求使用列表、每条只写一个预测，并附上了从2010年至今每一年的同一Ask HN讨论帖的链接。该帖没有链接文章；在137分、234条评论的情况下，这个帖子是一份冗长而随性的猜测清单。最突出的主题是AI能力与递归自我改进、可能的AI金融泡沫破裂，以及即将到来的网络攻击浪潮。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 在AI方面，主流观点认为进展会加速：数学能力超越人类、突破外溢到物理和生物学、开放权重模型逼近前沿实验室，以及递归自我改进——一些人认为它已经开始，并将在2027年变得显而易见——不过也有人预测P≠NP或P=NP会在这个过程中被解决，少数人则只期待渐进式调优。以PaulRobinson为首的一派金融预测认为泡沫会以2001年的方式破裂——OpenAI或Anthropic陷入困境或被救助、neoclouds崩溃、Nvidia受挫、Oracle可能无法幸存、VC投资放缓多年——而另一些人则主张硬件需求会维持价格高企，或者本地模型会抹去实验室的估值；双方都把股市回调与持续的DRAM短缺视为几乎确定的事。安全方面的预测几乎一致认为会有重大事件：灾难性的BGP攻击、国家级数据泄露、AI智能体引发的宕机，以及一年内发生重大网络事件；若干评论者则主张推行人类身份验证、国家网络隔离，或终结开放互联网（adventured）。反复出现的政治预测包括美国入侵或推翻古巴政权、俄罗斯在乌克兰的战争旷日持久、Trump弹劾听证会，以及中国暂缓对台湾行动；另有一个文化话题串涉及AI生成的音乐和电影、AI写的小说、社交媒体衰落以及白领失业。贯穿整个帖子的还有一场元层面的讨论：kqr督促评论者让预测具备可证伪性，cubefox指出去年的清单没有预见到LLM会在发现安全漏洞和证明数学命题上超越人类，而Bayes7则观察到人们高估一年内的变化，却低估十年内的变化。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980390"&gt;kqr&lt;/a&gt;: kqr认为预测只有在能被检验时才有用：开放模型与前沿「追平」要靠哪个基准来判定、多大的武力才算入侵古巴，以及「甚至可能」对应的概率究竟是多少——他请评论者把自己的判定标准写得具体。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980404"&gt;PaulRobinson&lt;/a&gt;: PaulRobinson给出了一套详尽的2001式泡沫论：OpenAI或Anthropic走向Chapter 11或白宫救助、neoclouds崩溃、Nvidia受创且Oracle可能倒下、NASDAQ/S&amp;amp;P遭到打击并伴随约五年的VC放缓，以及BTC艰难而ETH表现更好。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980546"&gt;cubefox&lt;/a&gt;: cubefox指出去年的帖子作为一次预测练习表现很差——没人预测到LLM会在发现安全漏洞和证明数学命题上超越人类——这为今年的清单提供了一个有用的基线。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50975131-zh-cn</id>
+    <title>Show HN: 一个用来钻兔子洞的网页浏览器</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-4"/>
+    <published>2026-12-20T19:59:56+00:00</published>
+    <updated>2026-12-20T19:59:56+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 6 名 · 文字帖 · 352 分 · 160 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50975131"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Show HN: A web browser for going down rabbit holes&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;Canvas Browser 是一款免费的、早期阶段的 macOS 15+ 应用，面向 Apple silicon，它用放在无限画布上的网页取代了标签页。按住 Option 点击可在源页面旁边打开链接，页面可以移动和调整大小，按空格键可切换到常规的单页「Focus mode」；作者将其定位为一款用于深度研究、并帮助记住打开某个标签页之原因的工具。它由一个 Swift 应用、一个 Rust 画布引擎和 Chromium 渲染构成，这位独立开发者表示，多平台支持现在是首要任务。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 这个讨论整体上很热情，许多评论者说这种分叉布局符合他们实际进行调研、或掉进兔子洞的方式。有几位提到了先前或相邻的工作：Firefox 中的 Tree Style Tab 和 Sidebery、Firefox 原生的垂直标签页、Bob Stein 的 Tapestry、Ted Nelson 的 Xanadu、Pad++、CZWeb、Niri、tldraw、Obsidian Canvas，以及 freakynit 的 forkable-llm-chats 项目。主要的分歧在于形态和成本：一些人希望它作为现有浏览器的扩展或插件，而不是一个单独的 Chromium 应用；另一些人则指出，由于身份验证、CORS 和验证码，扩展无法轻易把任意页面并排加载；还有几人询问内存中会保留多少个活动页面，以及空闲页面能否休眠。早期的测试者报告了具体的摩擦，包括 Firefox 下载按钮被操作系统检测拦截、首次运行的引导不清晰、难以重新定位或滚动画布、重新打开后 localhost 登录状态丢失，以及没有 Windows 或 Linux 版本。作者全程回复，表示多平台支持是他的首要任务，说画布保存在本地，修复了 Firefox 下载问题，并记录了诸如笔记、快照、分组、可见的链接标签以及页面自动定位规则等建议。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50976212"&gt;grumbel&lt;/a&gt;: grumbel 也做过类似的分叉历史和空间化 Web 实验，包括 Xanatoo 和 Galapix，他认为有用的路径很难保留下来，因为很多页面只是顺带一看，而且很多网站不鼓励外链。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50976357"&gt;hn8726&lt;/a&gt;: hn8726 认为这个演示看起来像思维导图，而且在浏览过程中手动拖动页面弊大于利，因为父链接本可以被自动记录并可视化。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50977295"&gt;cfn&lt;/a&gt;: cfn 安装了这个应用，并卡在了具体的 UX 问题上：在大屏幕上没有可用于拖动它的窗口标题栏、没有明显的 URL 输入入口，而且打开的网页小得可怜。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50976255-zh-cn</id>
+    <title>从你的网站屏蔽 Anthropic 流量</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-5"/>
+    <published>2026-12-20T19:59:55+00:00</published>
+    <updated>2026-12-20T19:59:55+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 8 名 · &lt;a href="https://github.com/LEXUGE/robotic"&gt;github.com&lt;/a&gt; · 1,214 分 · 503 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50976255"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Block Anthropic traffic from your websites&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;这个来自 LEXUGE 的 GitHub 仓库是一个屏蔽列表式的项目，用于让已知的 Anthropic 爬虫和来源网络远离网站；抓取到的页面主要是 GitHub 界面文字，只呈现出一行「Block known Anthropic source networks」。发帖者和评论者将其与 Anthropic 于 2026 年 12 月 18 日发布的公告「Expanding our safeguards on AI research」联系起来，他们称该公告将从其下一代 Opus 模型开始，禁止公众用户从事 LLM 预训练研究，并给已发布模型的 AI 研发能力设上限，而内部研究模型则不受限制。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 讨论分歧尖锐：支持者称 Anthropic 在限制公开 AI 研究这件事上格外虚伪或是在反竞争，一些人呼吁屏蔽所有闭源权重实验室或投毒数据；另一些人则认为这是一场针对 Anthropic 的协同围攻，并指出 OpenAI 和中国实验室未受影响。企业主是主要的反对者：数人表示如今 AI 带来的引荐流量推动了应用安装或销售，据说一家大型电商网站在大范围屏蔽机器人后销售额出现了两位数下滑；其他人则反驳说自己的博客因为 AI 回答取代了点击而损失了潜在客户。从业者警告说，ASN 级别的屏蔽也会误伤合法的 Claude Code、托管网页抓取和 agent 用户，而且有决心的抓取者可以使用住宅代理、自建爬虫或 Firecrawl 等第三方抓取服务。网站运营者描述了迫使自己启用 Cloudflare 和 CAPTCHA 的机器人洪流，这损害了去 Google 化的手机用户和非主流浏览器用户；有人建议采用限速访问加大批量归档，另有人说真正的问题是爬虫无视 robots.txt 并猛击动态端点。提出的替代方案包括向爬虫投毒、为网站设立针对 AI 再利用的授权许可、MIT 风格的禁止 Claude 许可证、HTTP 402 付费方案，以及反垄断或政治行动；许多人怀疑屏蔽能否奏效。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50976915"&gt;zeta0134&lt;/a&gt;: 一位托管服务运营者说，如今机器人流量又大又重，而且会模拟浏览器，Cloudflare 的防护正在被一再调高；他们愿意允许本地由人驱动的 AI 工具在限速下访问，屏蔽云和住宅代理流量，并更倾向于批量归档下载。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50977030"&gt;nickjj&lt;/a&gt;: nickjj 说，他那拥有 500 多篇文章、60 万字的博客，原本能带来课程销售和咨询线索，但在六个月内降为零，原因是 AI 抓取了内容并把由此得出的答案拿去售卖。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980728"&gt;crest&lt;/a&gt;: crest 认为真正的问题在于爬虫无视 robots.txt、使用本地 IP 代理并猛击代价高昂的动态端点，他说运营者应当能够像对待 DDoS 攻击者一样对它们采取法律行动。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50974454-zh-cn</id>
+    <title>TypeScript 新的 Content Mapper API 意义重大</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-6"/>
+    <published>2026-12-20T19:59:54+00:00</published>
+    <updated>2026-12-20T19:59:54+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 9 名 · &lt;a href="https://colinhacks.com/essays/typescript-content-mappers"&gt;colinhacks.com&lt;/a&gt; · 463 分 · 117 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50974454"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: TypeScript&amp;#x27;s new Content Mapper API is a big deal&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;Colin Hacks（他披露自己构建了 SQL 内容映射器 Reylo）撰文指出，TypeScript 7.1 的 Content Mapper API 是内置于 tsc 的真正第一方插件系统。你在 tsconfig.json/package.json 中注册一个包及其文件扩展名；tsc 和编辑器通过 stdio 上的 JSON-RPC 与它通信，它返回一个虚拟 TypeScript 模块以及诊断信息和 span 映射，因此对 .sql、.vue、.graphql、.toml、.css 等文件的导入可以获得类型检查、悬停提示、转到定义和重命名，而无需 codegen watcher 或 vue-tsc、svelte-check 这类包装 CLI。它只做类型检查（不输出 JS，所以你仍然需要打包器插件或 Node loader），命令行运行需要 --runExternalCode，文章还列出了现有的映射器，包括 css-modules-content-mapper、@gql.tada/content-mapper、Motherload、proto-mapper 和 Reylo。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 最热门的讨论串几乎没在谈这个功能：它始于一位评论者对 TypeScript 将成为 AI 时代「赢家语言」的兴奋，随后演变成一场漫长而忧郁的争论，关于 AI 如何抽走编程的乐趣与手艺，也有反驳意见劝人们单纯享受这项新能力。几个人反驳说这个前提已经老套，TypeScript 的类型对 agent 仍然重要，另一些人则主张当 AI 写代码时抽象就没那么要紧了。在技术层面，评论者纠正了事实：旧的 TypeScript Plugin API 已存在九年，但只在语言服务中运行，无法添加语法，也不会被普通 tsc 加载，而 TypeScript 7 发布时根本没有任何 API，因此 7.1 为 Go 编译器把它恢复了。人们还试探了映射器能否添加新语法（显然不能，因为不输出任何东西），并担心映射器的类型与提供运行时的独立打包器插件或 Node loader 之间会漂移，有人说这种分裂已经是静默错误的来源。F# Type Providers 是一个反复出现的质疑来源：一位评论者说它们听上去很棒但实践中很糟糕，从实时数据库 schema 推导类型的方向是错的，不如把 schema 和代码放在一起；另一位则为它们辩护，说它们能在编译时捕获意外的 schema 变更。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50975315"&gt;MrJohz&lt;/a&gt;: 清晰地解释了该 API 为何「只做类型检查」：映射器返回用于类型检查的类型定义，而输出的 JavaScript 仍然只是「import getAuthor from &amp;quot;./get_author.sql&amp;quot;」，需要打包器或 loader 在运行时解析。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50977327"&gt;iam_devvvvv&lt;/a&gt;: 指出漂移风险并未消失：类型在保存时推导，但风险转移到映射器与打包器插件或 Node loader 之间的两条代码路径上，因此配置不匹配时可能 tsc 通过而运行时导入为 undefined。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50975259"&gt;edstarch&lt;/a&gt;: 纠正了这一说法：TypeScript 7 发布时没有这个 API，7.1 把它加回来是为了让此类功能能与 Go 编译器配合工作。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50977830-zh-cn</id>
+    <title>自由能原理：一个统一的大脑理论？(2010) [pdf]</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-7"/>
+    <published>2026-12-20T19:59:53+00:00</published>
+    <updated>2026-12-20T19:59:53+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 10 名 · &lt;a href="https://www.uab.edu/medicine/cinl/images/KFriston_FreeEnergy_BrainTheory.pdf"&gt;uab.edu&lt;/a&gt; · 61 分 · 23 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50977830"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: The free-energy principle: a unified brain theory? (2010) [pdf]&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;该链接是 Karl Friston 于 2010 年发表的一篇论文的 PDF，该论文提出将自由能原理作为大脑功能的统一理论：大脑最小化变分自由能，这是一种对预测误差或“惊奇”的信息论度量。该 PDF 无法获取，因此其内容只能从标题和讨论串得知。评论者将其视为自由能原理及其催生的主动推理纲领的开创性陈述。&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;未能读取原文：not a web page (application/pdf)&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 讨论串在自由能原理是否表达了任何实质性内容上出现了尖锐分歧。几位评论者认为它不过是对一个已有数十年历史的观点的重述——即准确预测、最小化困惑度或熵，或者压缩——其中一位称它不过是换了个名字的“损失函数”，而另一些人则为 Friston 辩护，认为他把神经科学和信息论形式化成了单一框架。一位在该领域工作的研究者给出了最公允的评判：有些人觉得 FEP 令人振奋，另一些人则觉得它显而易见或过于模糊而无用，而支持者动辄责怪读者没看懂的习惯也无济于事。关于如何在 AI 中定义智能的一个附带争论，引向 AI 圈人士将智能定义为自主达成目标的能力，一位批评者称这是循环论证，因为它忽略了能量和时间约束。从技术层面，评论者指出变分自由能并不是物理上的能量消耗：它本质上是模型猜测与真实分布之间的 KL 散度，也是 VAE 中的负 ELBO；一位生物学家反驳称，这类信息论代价比代谢上维持一个神经元存活所需的代价低好几个数量级。另一些人指出，深度学习训练显然不是在最小化自由能，而真正具身的理论——例如 Esther Thelen 关于婴儿发展的动力系统解释——能提供更具可检验性的论断。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980665"&gt;mattkrause&lt;/a&gt;: 一位身处该领域的评论者报告说，FEP 确实存在争议：一些研究者觉得它令人振奋，而许多其他人则觉得它显而易见，或者模糊到毫无用处的程度，并且 FEP 的拥护者对批评者可能相当不屑。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50979888"&gt;gobdovan&lt;/a&gt;: 指出变分自由能是一种信息论量，而非能量消耗——标准的 VAE 损失（负 ELBO）正就是变分自由能，因此该理论与代谢成本并不直接相关。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50979112"&gt;horsman&lt;/a&gt;: 解释了主动推理在贝叶斯大脑之外增加了什么：大脑还可以作用于世界以减少惊奇，方式是探索以获取更多信息，或者控制其环境和行为。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50937697-zh-cn</id>
+    <title>Rome: Rise and Fall——一款新的 C64 策略游戏</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-8"/>
+    <published>2026-12-20T19:59:52+00:00</published>
+    <updated>2026-12-20T19:59:52+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 11 名 · &lt;a href="https://windigoproductions.itch.io/rome-rise-and-fall"&gt;windigoproductions.itch.io&lt;/a&gt; · 133 分 · 46 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50937697"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Rome: Rise and Fall – A new C64 strategy game&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;Windigo Productions 发布了《Rome: Rise and Fall》，这是一款面向 Commodore 64 的大战略游戏，在 itch.io 上提供免费数字下载，附有英语和德语手册，另有由 Komoda &amp;amp; Amiga plus 杂志出版的盒装版可选。玩家在地中海各地征服并管理行省，招募陆军和舰队，并以十几种单位类型进行战术战斗，全部只需一个摇杆即可操作，支持 PAL 或 NTSC 硬件，或 VICE 之类的模拟器。itch.io 页面带有「未使用生成式 AI」标签，正是这一点引发了讨论区的大部分争议。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 讨论分成两派：一派赞赏一款完整且吸引人的 C64 策略游戏在 2026 年面世，既没有使用生成式 AI 又有实体包装盒；另一派则质疑该标签的说法。开发商 WindigoProductions 承认盒装封面图是 AI 生成的，解释说这是由发行商提供的，而游戏本身是手工制作的；几位评论者认为该标签有误导性，另一些人则为游戏本身的品质辩护。第二场规模更大的争论围绕复古自制游戏圈中的 AI：bluescrn 等人表示，大量粗制滥造的产物正涌入复古社区，淹没了那些花费数年手工打磨项目的人；而 jatora 等人则认为 AI 产出的东西多得多，质量偶尔也更高；paulryanrogers、beala 和 samiv 则交流了亲身经历，谈 AI 如何提高了下限，却贬低了认真的人力劳动。此外，评论者指出这款游戏类似于 1990 年的 Centurion: Defender of Rome，还有人说自己在 VICE 中如果没有配置好摇杆或键盘映射，就过不了语言菜单。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980507"&gt;WindigoProducti&lt;/a&gt;: 开发商 WindigoProductions 证实盒装封面图是 AI 生成的，理由是当你预计只卖几十份时，根本付不起请画师做专业封面的钱，但他坚持游戏本身完全由手工制作，封面并不属于游戏的一部分。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980557"&gt;WindigoProducti&lt;/a&gt;: 开发商给出了实际的生产时间线：总共大约一年半，其中核心机制先在 Daimyo 和 Magister Militum 中做了原型，而游戏本体只花了大约半年，因为工具已经现成。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980056"&gt;beala&lt;/a&gt;: beala 讲述了电子与 FPGA 爱好领域的第一手经历：有人在不了解风险的情况下出售 AI 生成的 PCB 设计，这让花了数月做板子的设计者感到刺痛，不过他也承认自己现在正用 Claude 来探索 FPGA。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50945257-zh-cn</id>
+    <title>我们仍然需要背诵记忆</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-9"/>
+    <published>2026-12-20T19:59:51+00:00</published>
+    <updated>2026-12-20T19:59:51+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 12 名 · &lt;a href="https://www.dcaulfield.com/memorisation-chatgpt"&gt;dcaulfield.com&lt;/a&gt; · 250 分 · 93 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50945257"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: We Still Need to Memorise&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;一篇发表在 dcaulfield.com 上的文章主张，在 ChatGPT 时代，背诵记忆依然重要，并反驳了「即时查询让存储的知识变得过时」这一观点。文章描述了工作记忆如何从长期记忆中调取内容，以及知识如何构成一张联系之网，因此已有的知识越多，新学习和解决问题的速度就越快。文章区分了无效的死记硬背与建立在理解之上的「好的记忆」，并得出结论：把事实外包给 ChatGPT 或 Google 会削弱思考能力。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 该讨论线程总体上认同知识很重要，但质疑文章把 ChatGPT 和 Google 主要描绘成威胁的框架：glimshe 说这一警告重演了苏格拉底对文字的抱怨，而大语言模型让他以远为如饥似渴的方式学到了更多东西。多位用户描述了借助大语言模型的学习流程，例如让 GPT 生成 Anki 牌组和练习题；kaashif 称这是一项巨大的胜利，而 cbau 说他两年间借助 ChatGPT 给 Anki 添加了约 20,000 个词，并认为作者低估了死记硬背。另有些人从经验出发提出反驳：Forgeties79 说他每天用 Claude 做视频剪辑什么也没学到，并怀疑真有人能靠这种方式学习；jnpnj 描述了一种「刷新页面效应」，即阅读大语言模型的回答并不会带来内化。评论者还就什么算作学习展开辩论，其中一些人认为要形成回忆就必须写作、教学和做练习，而 AI 可能助长谄媚式的空谈，或者让人跳过那个艰难的挣扎过程。为背诵记忆辩护的人说死记硬背遭到了不公平的贬低，并要求给出轶事之外的数据；另一些人则讨论了记忆技巧、记名字，以及历史日期或 SQL 语法等作为共享上下文或快速回忆仍然有用的实际事实。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50976163"&gt;cbau&lt;/a&gt;: cbau 报告说他借助 ChatGPT 和 Anki 在约两年时间里学会了大约 20,000 个词，主张词汇能为新的领域打开大门，并明确表示不同意文章关于死记硬背的观点。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50976336"&gt;Forgeties79&lt;/a&gt;: Forgeties79 说他每天用 Claude 做视频剪辑什么也没学到，人们使用大语言模型是为了得到产出而不是为了学习，以此反驳「AI 驱动的学习很普遍」的说法。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50976881"&gt;numpad0&lt;/a&gt;: numpad0 质疑文章对死记硬背的贬斥是缺乏依据的轶事，并将其比作声称肌肉只能来自实战训练、而非举重训练。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50965179-zh-cn</id>
+    <title>用 9 个电磁铁和精密时序翻转 450 个像素 [视频]</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-10"/>
+    <published>2026-12-20T19:59:50+00:00</published>
+    <updated>2026-12-20T19:59:50+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 13 名 · &lt;a href="https://www.youtube.com/watch?v=t78lDbjub_c"&gt;youtube.com&lt;/a&gt; · 99 分 · 11 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50965179"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Flipping 450 pixels with 9 solenoids and precision timing [video]&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;链接的内容是一个 YouTube 视频，其页面文字无法抓取，因此本文仅基于标题和评论区。标题描述了一种机械显示器，只用 9 个电磁铁就能翻转 450 个像素，依靠的是精密时序——显然是一种共享滑架或多路复用的执行器方案，而不是每个像素一个执行器。评论者认为这是一件出色的机电设计（有人称其为「华丽而优雅」的作品），同时也就这种方案的噪音和功耗权衡展开讨论。&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;未能读取原文：page had almost no readable text (probably needs JavaScript or a login)&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 评论者一致对这项设计印象深刻，讨论串主要是对比性的工程建议。一派主张进一步减少执行器：用便宜的小磁铁加一个线圈、电磁铁或压电执行器作用于嵌入每个像素的金属，或者一根旋转的「铁路道岔」式导轨，以减少噪音以及来回拖动电磁铁质量所浪费的能量。另一派关注功耗：电磁铁会抽取很高的瞬时电流，因此除非每个都有本地储能，否则只能有少数几个同时翻转。一条回复建议用电容加 PWM 驱动，因为大部分能量都消耗在克服前几毫秒的静摩擦上；反驳意见是这并未改变根本问题，而且一块运动、加速的板子需要更多电力。有几个人指出噪音既是魅力也是缺点，而 PWM 波形被赞为人们见过的最好的 PWM 可视化之一，还有人开玩笑说错过了在派对模式下演奏音符的机会。也有人注意到 3D 打印件的精度，并认为这要归功于 Bambu 打印机而不是 Ender 3。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50977834"&gt;bitdivision&lt;/a&gt;: 指出 mitxela 关于让一块大型 flipdot 显示器工作的视频，作为一个精神相通的机械显示项目：https://www.youtube.com/watch?v=aZzOWnEWgww&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980508"&gt;MayeulC&lt;/a&gt;: 给出了替代电磁铁的具体方案——电磁铁或压电执行器作用于嵌入每个像素的金属，用一个电磁铁复位整列，或者一个旋转凸轮充当每个像素的「铁路道岔」。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50977701"&gt;lukaroli&lt;/a&gt;: 认为峰值功率问题可以用电容和 PWM 控制来缓解，因为电磁铁大部分能量都消耗在最初几毫秒以克服静摩擦和惯性。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50960527-zh-cn</id>
+    <title>下一代蓝牙将支持视频流传输</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-11"/>
+    <published>2026-12-20T19:59:49+00:00</published>
+    <updated>2026-12-20T19:59:49+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 14 名 · &lt;a href="https://www.makeuseof.com/the-next-version-of-bluetooth-will-stream-video/"&gt;makeuseof.com&lt;/a&gt; · 47 分 · 33 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50960527"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: The next version of Bluetooth will stream video&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;MakeUseOf 的一篇文章（2026年12月16日）报道，已经发布的规范版本 Bluetooth 7.0 增加了一个可选的 High Data Throughput（HDT，高数据吞吐量）模式，把 Bluetooth LE 的最大比特率从 2 Mbps 提升到 7.5 Mbps。物联网工程公司 Argenox 在伦敦蓝牙峰会上，用定制的发射端和接收端硬件演示了 720p 视频流传输；像 1080p 这样的更高分辨率需要更重的压缩，而且两端都需要支持 HDT 的硬件。文章认为真正的旗舰特性其实是标准化无损音频，其他新增内容包括 LE Isochronous Parameter Update（动态调整带宽/延迟以避免断连）和 Transient Application Key（无需绑定或配对即可加密）；消费级 Bluetooth 7.0 设备预计 2027 年问世，很可能在 1 月的 CES 上发布。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 评论者大多不为所动：主流情绪是配对、连接被抢占和可靠性仍是真正的问题，更多带宽对此毫无帮助（「Just give me fast, robust and reliable pairing」）。有几个人希望有基于距离感知的连接，这样设备就不会把隔壁房间的耳机抢走；一位指出这在一定程度上是应用层的事（有些 Nordic/Espressif 模块可以查询信号强度并自行选择），另一位纠正说 Bluetooth 6.0 已经规定了用于精确测距的信道探测（channel sounding）。关于多监听者音频，一位评论者指出 Bluetooth LE 标准已经通过 Auracast 覆盖了这一点，而其他人则建议把 macOS 虚拟输出设备接起来作为变通方案。一串回复解释说，耳机麦克风启用时音频质量长期下降，原因是 Bluetooth Classic 带宽窄且免提（hands-free）与流媒体（streaming）是分开的配置文件，而 LE Audio 的 LC3 编解码器解决了大部分问题——不过有人指出它直到 2020-2022 年才标准化，而且就连最新的 iPhone 仍然不支持它。另一些人反驳将蓝牙与 Wi-Fi 合并的想法，认为蓝牙是刻意被「crippled」的（1-2 MHz 带宽，对比 Wi-Fi 的 20-320 MHz），以保持低功耗和低硅成本——但他们说，这不能成为配对协议糟糕的借口。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980849"&gt;alacritas0&lt;/a&gt;: 纠正了关于距离感知的抱怨：Bluetooth 6.0 已经包含用于精确测距的信道探测，相关协议栈已经上市。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980271"&gt;chaosharmonic&lt;/a&gt;: 解释了麦克风/音频质量下降的规范层原因——Bluetooth Classic 的免提与流媒体是分开的配置文件，各自上限为 2 声道——并指出 LE Audio/LC3 首次支持同时接两个音箱加一个麦克风，而视频所需的带宽也足以承载无损音频。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50979995"&gt;reaperducer&lt;/a&gt;: 给出了一个可靠配对的具体变通方案：Apple 的有线「插入、点击允许、拔下」键盘和触控板配对方式，几乎瞬间完成，据这位评论者的经验从未失败过。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50978800-zh-cn</id>
+    <title>食用蓝莓可增加与认知相关脑区的血流量</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-12"/>
+    <published>2026-12-20T19:59:48+00:00</published>
+    <updated>2026-12-20T19:59:48+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 16 名 · &lt;a href="https://www.kumc.edu/about/news/news-archive/blueberries-brain-health.html"&gt;kumc.edu&lt;/a&gt; · 101 分 · 45 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50978800"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Eating blueberries increases blood flow to brain regions linked to cognition&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;University of Kansas Medical Center 的一份新闻稿介绍了一项双盲试验：60 名 65–89 岁的成年人完成了为期三个月的干预——每日摄入冻干蓝莓粉（大致相当于一杯蓝莓）或安慰剂。MRI 扫描显示，蓝莓组在前扣带皮层（anterior cingulate cortex，P = 0.03）的脑血流量增幅显著更大，尾状核和壳核的血流量也有所增加，而脑内谷胱甘肽没有变化。该研究发表于 American Journal of Clinical Nutrition，由 U.S. Highbush Blueberry Council 资助，新闻稿称后者未参与研究；USDA 负责监督。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 得票最高的评论者 jellymyjelly 认为，这个结果有意思，但在统计上很脆弱：12 个分区比较中只有 1 个达到显著（前扣带，P = 0.03），而且结果在很大程度上是由两名增幅异常大的参与者驱动的；由于各脑区之间存在相关性，文中给出的 46% 假阳性概率只是一种示意。odyssey7 指出，安慰剂的纤维含量远低于蓝莓粉（每 100 g 分别为 1.14 g 和 22.2 g），并提出纤维或血糖峰值可能解释部分差异；其他人指出，安慰剂是一种葡萄糖/果糖碳水化合物粉，完全不含蓝莓成分，这让人质疑盲法是否成立，也质疑将真实食物与合成混合物作比较是否恰当。评论者还指出了行业资助的问题，并拿「Big Blueberry」开玩笑；同时有一条很长的题外讨论涉及蓝莓的物种与品种、野生与栽培蓝莓，以及冷冻或干燥处理。大致的共识是：这一发现值得进一步跟进，但在支持强结论之前，需要在控制更好、统计功效足够的试验中重复验证。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980601"&gt;jellymyjelly&lt;/a&gt;: 指出 12 次比较中只有 1 次达到显著，且结果在很大程度上由两名离群参与者驱动，因此这一发现虽然有趣，但在没有统计功效更高的研究之前并不可靠。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980236"&gt;odyssey7&lt;/a&gt;: 指出安慰剂的纤维含量远低于蓝莓粉（每 100 g 分别为 1.14 g 和 22.2 g），这一混杂因素可能影响炎症和血糖。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50979862"&gt;odyssey7&lt;/a&gt;: 纠正了自己先前的猜测，并引用补充材料：安慰剂是一种紫色葡萄糖/果糖粉，不含任何蓝莓成分，这使人们对盲法和可比性产生怀疑。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50939404-zh-cn</id>
+    <title>Show HN: 面向无人机和机器人的带 Lidar 与 SLAM 的微型相机</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-13"/>
+    <published>2026-12-20T19:59:47+00:00</published>
+    <updated>2026-12-20T19:59:47+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 17 名 · &lt;a href="https://mightycamera.com/pro"&gt;mightycamera.com&lt;/a&gt; · 166 分 · 50 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50939404"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Show HN: Tiny Camera with Lidar and SLAM for drones and robots&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;Show HN 介绍 Mighty Camera Pro：一块 33 × 36 × 20 mm 的板子，集成了 1280×800 彩色全局快门相机（最高 30 fps）、带 54×42 个分区的集成直接 Time-of-Flight LiDAR（&amp;lt;5 cm 到 9 m，54°×42° FOV，最高 30 fps），以及 60 Hz 的板载 6DoF 视觉惯性里程计（配 800 Hz IMU），可通过 USB 2.0、UART/MAVLink、FSYNC 和 Wi-Fi 输出数据流。它正以 $199 的价格接受首批量产预订，预计 2027 年 Q1 发货，发货前可退款；同期销售的还有 $89 的 Mighty V1，采用黑白传感器且没有 LiDAR。该页面还承诺提供离线/主机端融合，可将深度上采样到 1280×800，瞄准室内无人机、避障和机械臂腕部等应用。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 讨论围绕 $199 的定价分成两派：硬件采购老手 jubilee33 说除非重量和尺寸对任务至关重要，否则不值这个价；他认为西方（尤其是欧洲）厂商在成本上无法竞争，并指出约 25% 的物流费加进口费用。而 joefourier 反驳说，单是 VL53L9CX dToF 模块在 AliExpress 上就要约 117 EUR，还没算 VAT 和进口。ModernMech 认同尺寸是卖点，但称 54°×42° 的 LiDAR FOV 太受限，估算需要好几台才能覆盖一台约 $400 的 Femto Bolt 以 120°×120° 提供的范围。创始人 asadm 说他是西方厂商且能盈利地竞争（在他的规模下 ToF 约 $60、全局快门传感器约 $22），引用 ETH Zurich 的 LaMar 和 UZH-FPV 排行榜来支撑性能声明，说明计算部分是一颗 RV1103 单核 ARMv7，并表示已有早期客户拿到设备——不过 jacquesm 指出这仍然是预售。另有一个分支注意到产品照片中故意打码的指尖：创始人说他只是谨慎，从 JPEG 伪造指纹「并不难」，而 RobotCaleb 怀疑业余 3D 打印能解锁手机，并要求演示。其他人分享了开发套件经验，抱怨网站看起来明显是 vibe-coded，询问固件是否源可用，并质疑这种廉价传感器方案一旦被武器化后的责任问题。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50978663"&gt;asadm&lt;/a&gt;: 创始人（asadm）反驳西方硬件厂商无法竞争的说法，列出在他这个规模下 ToF 传感器约 $60、全局快门传感器约 $22，并称这块 $199 的板子仍有利润；同时把不需要超小尺寸的买家引向非 Pro 的 V1。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50978329"&gt;nitros&lt;/a&gt;: nitros 一直在把 ST VL53L9CX 开发套件（STEVAL-VL53L9）通过 MIPI-CSI 接到 esp32p4 上、把帧流式传到手机来做一个点云扫描仪，并提醒说市面上许多在售的 esp32p4 板子用的是预量产芯片。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50976787"&gt;_spduchamp&lt;/a&gt;: _spduchamp 注意到产品照片中被打码的指尖，并意识到多年来人们手持物品的照片里的指纹早已在网上公开；创始人确认打码是刻意的预防措施。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50979374-zh-cn</id>
+    <title>Lode Runner 2099（现已加入在线对战/合作模式）</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-14"/>
+    <published>2026-12-20T19:59:46+00:00</published>
+    <updated>2026-12-20T19:59:46+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 18 名 · &lt;a href="https://loderunner2099.techpique.com"&gt;loderunner2099.techpique.com&lt;/a&gt; · 17 分 · 5 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50979374"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Lode Runner 2099 (now with online vs/coop play)&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;这是 Lode Runner 2099 的浏览器版，一款粉丝自制的 1983 年平台游戏重制版：你挖坑困住守卫，另有一个终端版本，按 1983 年家用电脑的绘制方式来渲染。每个种子都会生成自己的关卡和程序生成的配乐；本次更新新增了同一棋盘上的在线合作，以及三局两胜的并排竞速，配有房间代码和每日种子，另有约 1 MB 的 Windows、macOS 和 Linux 原生版本（尚未代码签名），以及通过 ProxyCommand 和 websocat 的 SSH 接入方式。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 这个帖子主要是对新版本的欣赏，更多是对原版游戏机制的怀念：评论者回忆起延迟填坑的机制，它让操作顺序成了谜题的一个维度，还有人怀念在 Mac 512K 和 Game Boy 版上度过的那些下午。最尖锐的批评针对的是发布文案而不是游戏本身——一位评论者称这种 Claude 风格的开场白令人反感，希望少一些，另一位报告会穿过砖块掉下去，并呼吁发布前真正测试一下。第三位发帖者对像素美术不以为然，认为它看起来比 1983 年 C64 原版还差。「2099」这个命名容易让人以为是 AI 生成的，而评论者 bondarchuk 关于解谜中时机的评论读起来更像是在怀念原版，而不是为这个移植版背书。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980872"&gt;lisplambda&lt;/a&gt;: 批评宣传文案明显是 LLM 写的，并表示发布时应把它删掉。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980926"&gt;greensoup&lt;/a&gt;: 报告了一个具体的 bug——穿过砖块掉下去——并要求发布前进行测试。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980929"&gt;chihuahua&lt;/a&gt;: 认为角色精灵图和动画看起来比 1983 年 C64 原版还差。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50975293-zh-cn</id>
+    <title>40C3 – 日程日历</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-15"/>
+    <published>2026-12-20T19:59:45+00:00</published>
+    <updated>2026-12-20T19:59:45+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 19 名 · &lt;a href="https://fahrplan.events.ccc.de/congress/2026/fahrplan/"&gt;fahrplan.events.ccc.de&lt;/a&gt; · 160 分 · 24 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50975293"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: 40C3 – Schedule Calendar&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;链接页面是 40C3（第 40 届 Chaos Communication Congress）的 Fahrplan（官方日程表），列出了各天一百多场演讲和工作坊，英文和德文混杂。题目涵盖从安全和逆向工程（FORCEDENTRY++: From PDF to iOS Kernel Read/Write with MIE、frag8: How One WiFi Driver Bug Hits Every Router That Ships It、A SpaceX Odyssey: Hacking the Starlink User Terminal）到政策与文化（The EU Kids Act、KI-Bullshit im Beruf、Jucheware: Inside the Everyday Software of North Korean IT Workers）。帖子本身只是一个链接；评论者指出了大会官网以及一份更易读的活动表格清单。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 这个讨论串主要是大家在分享看点、交流抢票经历：几位常参会者说，今年预售根本进不去，尽管自己排在队伍很前面，不过有人提到后来还有第四轮。一位评论者建议用抽签比奖励低延迟和抢票脚本更公平；其他人则指出日程已售罄，但力挺远程参与——远程一直免费，包含直播、实时翻译和 IRC 互动。有几位评论者推荐了具体演讲：Fil-C 与内存安全的 C、WiFi 驱动 bug frag8、Jucheware、Mythos LLM 模型消融实验那场、Bunnie Huang 讲开放芯片，以及 Marleen Stikker 讲美国制裁 Autistici/Inventati 带来的寒蝉效应。关于新的 Fahrplan 设计是否改善了无障碍体验有一小分歧（在 iOS Safari 下不开 JS 效果很好，但在桌面上标题换行很糟糕），还有一点澄清：CCC 是一场广泛的科技大会，不是黑客松。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50979148"&gt;Fnoord&lt;/a&gt;: Fnoord 列出了自己最期待的安全类演讲并附上直接链接，包括 Bunnie Huang、Marleen Stikker，以及去年那场由 Augustin Bielefeld 和 Alexander Willer 讲的汉堡主权芯片工厂演讲的后续。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50979304"&gt;adrian_b&lt;/a&gt;: adrian_b 点名了日程中十几场以上的亮点——封闭晶圆厂里的开放芯片、ESP32-C3 WiFi 测距、AMD Zen 5 微码反编译、高通 RF 能力等等——以此证明今年的日程格外强。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980265"&gt;ginko&lt;/a&gt;: ginko 认为售前放票奖励的是最低 ping 和最好的抢票脚本，抽签才是分配席位更公平的方式。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50945998-zh-cn</id>
+    <title>那是毕加索的作品吗？是你的吗？</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-16"/>
+    <published>2026-12-20T19:59:44+00:00</published>
+    <updated>2026-12-20T19:59:44+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 21 名 · &lt;a href="https://www.science.org/content/blog-post/was-it-picasso-s-work-it-yours"&gt;science.org&lt;/a&gt; · 43 分 · 18 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50945998"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Was It Picasso&amp;#x27;s Work? Is It Yours?&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;链接的帖子是 science.org 上的一篇博客文章（文章本身返回 HTTP 403，无法读取），其标题提出了一个关于作者身份的问题：如果毕加索的作品是由他人执行的，那么你用 AI 生成并加以策展的作品算不算「你的」？帖子中引用的一段文字将其比作 1970 年代关于袖珍计算器会让学生丧失心算能力的警告，作者称这种损失是可以承受的。评论者还指出了帖子的一个拼写错误「Picasso Principal (sic)」，以及一道 Cloudflare 拦截，它使一些读者无法打开该文。&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;未能读取原文：HTTP 403&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 大多数评论者接受这个类比，但对它能推出什么结论意见不一：一些人认为，挑选并编排输出是真正的创造性工作，并援引 Sherrie Levine 的《After Walker Evans》照片，或编辑挑选诗作作为例证；另一些人坚持认为，关键在于署名——诺兰版《奥德赛》的服装设计师和为芝加哥毕加索雕塑施工的 US Steel 工人都得到了报酬和署名，而 AI 用户则没有。有一条讨论直接质疑文章的论点——计算器——，认为丧失手算直觉拖慢了工程（SR-71 从设计到试飞原型大约用了 48 个月；而一家现代超音速初创公司融资 9.5 亿美元，却花了大约十年），这引来了另一位有政府合同经验者的反驳，他认为是现代官僚体制、审计文化和规避风险才是真正原因。还有人指出，品味本身也可能变得可训练，然后变得乏味，而真正保值的是人类注意力与努力的稀缺性。少数评论是元评论：拿「great artists steal」开讽刺玩笑、抱怨 Cloudflare 墙，以及对一家严肃出版物竟然出现这种低级拼写错误表示不解。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980067"&gt;areoform&lt;/a&gt;: 用一个具体的对比质疑文章「可以承受的损失」这一说法：SR-71 的设计用了 10 个月，原型制造并试飞用了大约 48 个月；而最近一家超音速初创公司融资 9.5 亿美元，却花了近十年，这说明丧失的手算直觉其实是有影响的。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980231"&gt;sublinear&lt;/a&gt;: 一位做过政府合同项目的评论者认为，速度变慢的原因是现代官僚体制、层层审计和规避风险，这些把工程师降格为可替换的普通执行者（IC），与人会不会心算无关。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50978843"&gt;davemp&lt;/a&gt;: 讨论中最锋利的反驳：与 LLM 的区别在于，服装设计师和 US Steel Corporation 都因自己的贡献获得了报酬和署名，而真正利害攸关的正是署名与声誉。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50975635-zh-cn</id>
+    <title>Cloudflare 屏蔽试图避免被指纹识别的用户</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-17"/>
+    <published>2026-12-20T19:59:43+00:00</published>
+    <updated>2026-12-20T19:59:43+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 22 名 · &lt;a href="https://lemmy.ml/pictrs/image/62b066e7-d3b4-43c0-b8a2-b4b4f6d5fe2f.jpeg"&gt;lemmy.ml&lt;/a&gt; · 513 分 · 275 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50975635"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Cloudflare blocks users who try to avoid being fingerprinted&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;这条提交并非一篇文章，而是 lemmy.ml 上的一张截图（一位评论者给出了它原本所在的 Lemmy 帖子链接），截图显示 Cloudflare Turnstile 挑战拒绝了一名 Firefox 用户。评论者通过查看该画面以及 Cloudflare 自己在 debug.challenges.cloudflare.com 上的 Turnstile 排查工具，把失败判定识别为「Canvas Randomization Detected」——给 canvas 读取添加噪声的扩展让浏览器看起来像是在隐藏自己的身份。其说法是，如今普通的隐私加固措施（例如反指纹扩展）就会让用户被当作机器人对待。&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;未能读取原文：not a web page (image/jpeg)&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 评论者分成两派：一派运行原版 Firefox 加 uBlock Origin 毫无问题；另一派说 VPN、Tor、JShelter、Librewolf、Waterfox 或 Brave 会遭遇没完没了或反复循环的 Turnstile 挑战。有几个人认为真正的触发因素是 IP 信誉而非浏览器，其中一位举出的例子是某个问题在其 ISP 重新分配地址后消失了，还有少数人报告 Mullvad Browser 能顺利通过。Kagi 订阅者尤其愤怒，因为已登录的付费用户每次搜索都会被挑战，一些人威胁要退订。网站运营者则以第一手数据反驳：一位运营着一家拥有 650 万用户档案的游戏网站，每秒承受约 100 次机器人请求，称 Cloudflare 是唯一可行的防御手段；另一位运营着一个永久处于「Under Attack Mode」的 MediaWiki，说 AI 爬虫相关的设置几乎不起作用。其他人则回应说，Cloudflare 的遥测本身就是监控；原站运营者自行选择了这些规则；而破解 CAPTCHA 的服务、住宅代理和真实浏览器能以很低成本通过检查。有人提出采用工作量证明（Anubis）和微支付，但遭到反对，理由是它们线性地对普通用户征税，而垃圾信息发送者直接付费或继续发垃圾就行了；还有几个人预测 Apple Private Access Tokens 或 Google 远程证明会成为下一道关卡。较为一致的共识是：可用的反指纹与有效的反机器人过滤在结构上相互冲突，且目前没有可行的解决办法。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50979418"&gt;slacktivism123&lt;/a&gt;: slacktivism123 指出 Cloudflare 自己的 Turnstile 排查工具返回的正是「Canvas Randomization Detected」这一判定，并说明 canvas 噪声会让浏览器看起来像是在隐藏自己的身份，这中间不涉及任何网站运营者设置的规则。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50976761"&gt;MartijnHols&lt;/a&gt;: MartijnHols 运营着一家拥有 650 万用户档案、每秒接收约 100 次机器人请求的游戏网站，他说轮换的住宅代理加上真实浏览器使爬虫与用户无法区分，而他自己则避开了 Cloudflare 的默认挑战。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50977794"&gt;kmeisthax&lt;/a&gt;: kmeisthax 认为工作量证明在经济上不成立，因为一次请求和一百万次请求成本相同，并且在经济上已经不可能一边为完全匿名的客户端提供服务、一边防住垃圾信息。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50929628-zh-cn</id>
+    <title>重建的 Simula 1986 标准现已发布</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-18"/>
+    <published>2026-12-20T19:59:42+00:00</published>
+    <updated>2026-12-20T19:59:42+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 23 名 · 文字帖 · 145 分 · 17 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50929628"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: The reconstructed Simula 1986 standard is now available&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;Rochus Keller（LeanDoc 工具的作者）称，在获得 Simula Standards Group 的会议记录后，他发现长期以来被视为 1986 年 Simula 标准的文件实际上是一份不完整的草案：1986 年的会议记录既记载了 1986 年标准成为官方标准的决定，也记载了对 1985 年草案的所有更正和补充，而其中只有一部分进入了此前被视为「官方」的文本。他利用这些会议记录重建了一个完整版本，以 PDF 评注版的形式发表，包含一篇介绍重建过程的导言，以及列出变更和与其他版本差异的附录；LeanDoc 的源码在他的 Simula GitHub 仓库中。他表示这主要对编译器编写者和语言史研究者有用。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 该帖很短，讨论多为赞赏，并逐渐演变成一场关于仿真语言谱系的讨论。几位评论者把 Simula 视为从 Algol 到 Smalltalk、进而到面向对象编程的桥梁；Rochus 温和地反驳了「桥梁」这一说法，指出 1986 年的会议记录列出了 36 个活跃实现，其中许多由 IBM、DEC、CDC、Sperry 和 Honeywell Bull 支持，而且 Simula 一直教到九十年代后期。他具体梳理了 Smalltalk 一脉——Kay 以 Simula I 的活跃、可交互对象为蓝本设计 Smalltalk-72，Ingalls 则以 Simula 67 作为 Smalltalk-76 的对象模型——并指出今天的编译器有 GNU CIM 和面向 JVM 的 Portable Simula，此外还有他自己的 C++/LuaJIT 实现。另一条讨论线索把 Simula 与 SIMSCRIPT（以及 Markowitz 的 RAND 报告）作比较：Rochus 认为关键区别在于 Simula 拥有真正的进程（可挂起和恢复的活跃对象），而一位 Simscript 老手反驳说 SIMSCRIPT II.5 同样既有事件例程也有进程，Rochus 则引用 Dahl 和 Nygaard 的 1978 年 HOPL 论文，证实 1962 年的 SIMSCRIPT 对列表处理和时间调度的影响。被问及被遗漏的更新是否是有意删掉时，Rochus 说不太可能：这些更新全都出现在 1987 年瑞典标准中，他怀疑 1986 年的原始文件只是遗失了，然后人们把手上现有的东西发布了出去。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50975867"&gt;Rochus&lt;/a&gt;: Rochus 用会议记录补充了背景——36 个活跃实现由 IBM、DEC、CDC 等公司支持，Simula 一直用于教学到 1990 年代后期，Smalltalk-72 和 Smalltalk-76 对 Simula I / Simula 67 的具体借鉴，以及今天可用的 GNU CIM 和 Portable Simula 编译器。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50977402"&gt;Rochus&lt;/a&gt;: 他引用 Dahl 和 Nygaard 的 1978 年 HOPL 论文来佐证 SIMSCRIPT 与 Simula 之间的联系，论文称 1962 年的 SIMSCRIPT「通过其列表处理和时间调度机制产生了相当大的影响」。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50977364"&gt;Rochus&lt;/a&gt;: 关于这些更正为何未出现在「官方」文件中，作者指出它们全都存在于 1987 年瑞典标准中，因此遗漏很可能是无意的——1986 年的原始文件很可能遗失了，然后人们把手上能拿到的都发布了出去。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50950128-zh-cn</id>
+    <title>Great Stalacpipe Organ</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-19"/>
+    <published>2026-12-20T19:59:41+00:00</published>
+    <updated>2026-12-20T19:59:41+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 24 名 · &lt;a href="https://en.wikipedia.org/wiki/Great_Stalacpipe_Organ"&gt;en.wikipedia.org&lt;/a&gt; · 82 分 · 20 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50950128"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;一篇关于 Great Stalacpipe Organ 的维基百科条目。这是一座位于弗吉尼亚州 Luray Caverns 的电驱动石琴，由 Leland W. Sprinkle 于 1953 年至 1956 年间建造（据所引用的 PBS 文章称，他是一位五角大楼数学家）。Sprinkle 打磨了 37 根天然钟乳石使其定音，并将由螺线管驱动的橡胶槌通过布线连接到一台由 Waynesboro 的 Klann Organ Supply 制造的管风琴控制台上；该岩层横跨约 3.5 英亩，在整个 64 英亩的洞穴中都能听见。Guinness World Records 称其为世界上最大的乐器。条目提到，洞穴湿度造成的腐蚀需要持续维护；头三十年里礼品店出售过黑胶唱片；Pepe Deluxé 于 2011 年在这台乐器上录制了第一首原创作品，Rob Scallon 则于 2023 年拍摄了一部纪录片。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 评论者大多是热情的近期游客，他们报告说这台管风琴仍在运转，但曲目很少且轮换播放——kwiens 说「There are not as many notes as there once were」，不过执行器的安装支架还在，可以修复。据称一名员工告诉 rsfern，大部分纸质演奏卷轴多年前在一场火灾中丢失，当时存放它们的棚屋被闪电击中，这解释了音符减少的原因；一个小分支在嘲弄音符怎么会丢失这个问题（「By hitting stalactites with mallets」）。其他人推荐洞穴本身，称赞它的声学效果，并建议去看看其他附加景点：archive.org 上有一份数字化的 33 rpm 礼品店唱片，评论者还指出 Monte Maxwell 的「Midnight in the Caverns」是另一张主要专辑。一个跑题话题占据了下方讨论：bandrami 称通往洞穴的 U.S. Route 211 是全美最好的公路，引发了对 Route 550 的争论（其中警告了冬季致命的 Riverside Slide 雪崩），还有 Route 395 和 Pacific Coast Highway。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50977157"&gt;rsfern&lt;/a&gt;: 一名洞穴员工说，这台管风琴的大部分纸质演奏卷轴在一场火灾中被毁，当时存放它们的棚屋被闪电击中。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50979308"&gt;quuxplusone&lt;/a&gt;: 给出了 archive.org 上这台管风琴的一张数字化黑胶唱片「Musical Gems」的链接。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50976997"&gt;kwiens&lt;/a&gt;: 一名近期游客报告说，这台乐器仍能演奏一组简短且轮换的曲目，而空着的执行器支架表明缺失的音符可以修复。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
+  <entry>
+    <id>tag:hn.due.io,2026:hn-story-50977377-zh-cn</id>
+    <title>Show HN：开放清单——51 个直接取消链接与退款争议话术</title>
+    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/20/2000/#story-20"/>
+    <published>2026-12-20T19:59:40+00:00</published>
+    <updated>2026-12-20T19:59:40+00:00</updated>
+    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 25 名 · &lt;a href="https://github.com/hitxueliang/cancel-without-pain"&gt;github.com&lt;/a&gt; · 97 分 · 8 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50977377"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Show HN: Open list of 51 direct cancellation links and refund dispute scripts&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;链接页面是 MIT 许可的 GitHub 仓库 hitxueliang/cancel-without-pain 的 README，收录了 51 个以上可直接自助取消的门户、挽留升级时的电话/聊天触发话术，以及涵盖电信、航空公司、健身房、银行和软件的退款规则。每条目都把门户或口头/聊天触发点与一项声称的结果配对——例如 Apple reportaproblem.com 14 天内退款、Adobe 切换套餐可重置并避开提前终止费、Amazon 的“End Membership Now”退 $139、YouTube TV 月费涨至 $89.99 后降级到体育/新闻类型套餐、Visa Reason Code 13.5 与 Reg E 借记撤销、英国 FCA 持续付款授权规则，以及 EU/UK261 和加拿大 APPR 航班赔偿。文章还链接到作者自己的免费搜索目录、追踪器和账单计算器“earnbutler.com”，日期为 2026 年 12 月，并邀请提交附有已验证 URL 的 PR；这些说法仅来自 README，未经独立验证。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 该讨论串规模不大，观点分为实用价值与对仓库出处的怀疑两派。一位评论者称 YouTube.tv 部分立刻帮其每月省下 $18，因为发现了更便宜的体育+新闻档位；另一位则表示这样一份清单的存在本身就荒谬。怀疑者发现仓库附带的 LAUNCH_PLAYBOOK.md 描述了一个“零付费广告”的 10K 用户爆发计划，评论者将其解读为刷粉/刷星，或是问 AI 如何获得最大关注度的产物。在建设性方面，有评论者建议为每个服务添加最近验证日期，并把仅限美国的规则与 EU/UK 法定权利分开，因为计费门户会轮换深层链接，而过期 URL 正是这类仓库的致命伤；一条回复反驳称该文档明显是 AI 生成的，很可能抓取自 Reddit 讨论串，因此其中内容其实都未经核实。讨论未形成共识，但总体而言，受众把这些条目视为有用但不可信的起点。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50978200"&gt;sstanfie&lt;/a&gt;: sstanfie 表示仓库的 YouTube.tv 部分指出更便宜的体育+新闻档位，帮其每月省下 $18，并称赞透明的 launch_playbook.md。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50979038"&gt;snarkleflark&lt;/a&gt;: snarkleflark 引用 LAUNCH_PLAYBOOK.md 的“Open-Source &amp;amp; 10K-User Breakout Launch Playbook”和“Zero paid ads. Built for 0-follower distribution leverage”，称其是在刷 karma，而非面向消费者的资源。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50980759"&gt;gruez&lt;/a&gt;: gruez 认为记录验证日期抓错了重点：这份清单明显是 AI 生成的，除模型所引用的 Reddit 讨论串之外，其中没有任何内容经过实际验证。&lt;/li&gt;&lt;/ul&gt;</content>
+  </entry>
   <entry>
     <id>tag:hn.due.io,2026:hn-story-50972876-zh-cn</id>
     <title>最便宜/最快的无审查 DeepSeek v4.1 1214 Flash – 812 token/s</title>
@@ -4595,247 +4839,5 @@
 &lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 这个讨论串整体上带有怀旧情绪，并对 Tcl 小巧而规则的语法（「一切皆字符串」）持正面态度，有人现身说法讲述它在 EDA 工具、Cisco 自动化、IRC Eggdrop 机器人和通过 expect 进行的 GCC 回归测试中存活下来。评论者在「这种简洁性是否胜过 Tcl 的缺陷和薄弱的工具链」上分歧明显：一位长期用户举出诸如注释中不配对的花括号这类解析器陷阱，并称他正在推动渐进式迁移到 Python 以利于新人上手；另一位认为迁移到 Python 值得；还有一位质疑性能方面的前提，认为 Tcl 只在多线程工作负载上才有竞争力。几位评论者反驳了「Tk 很丑」这一老生常谈，指出 Tk 的 pack 几何管理器和自动调整大小领先于采用固定坐标的 Windows 对话框，而且 Ttk 加上第三方控件如今可以做出可接受的界面；另一些人仍然抱怨键盘导航差、需要手动实现可滚动框架以及 Canvas 导出很别扭。商业上的怀疑也出现了：ActiveState 多年前就砍掉了它的 Tcl 产品，因此一位评论者怀疑付费需求已所剩无几，不过其他人指出 Tcl 在网络和芯片设计工具领域仍在继续使用。&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
 &lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50844351"&gt;MayeulC&lt;/a&gt;: 一位把 Tcl 作为主要工作继承下来的开发者，既描述了这门语言的吸引力——大约 12 条语法规则、类 Lisp 的替换机制、用 {*}$myvar 显式拆分参数——也描述了它在解析器上的恼人之处和糟糕的工具链，同时解释了他的工作场所为何正转向 Python，以及他为何回避专有 IDE。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50848811"&gt;eichin&lt;/a&gt;: 回忆 20 世纪 90 年代的 Cygnus 如何用 expect（扩展了模式匹配的 Tcl）来驱动成架的物理硬件进行 GCC 回归测试，当时有两三个人全职维护这套测试环境。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50846078"&gt;MrMorden&lt;/a&gt;: 提出商业方面的反对意见：ActiveState 多年前就砍掉了它的 Tcl 产品，所以他怀疑付费需求是否还剩得够多，并推测也许「韩国的某一个人」才能让这个商业模式成立。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50842707-zh-cn</id>
-    <title>据报道，DeepSeek 寻求在上海 IPO 中获得 2500 亿美元估值</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-1"/>
-    <published>2026-12-10T19:59:59+00:00</published>
-    <updated>2026-12-10T19:59:59+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 1 名 · &lt;a href="https://maccus.fr/en/deepseek-ipo-250-billion/"&gt;maccus.fr&lt;/a&gt; · 125 分 · 64 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50842707"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: DeepSeek reportedly seeks a $250B valuation in a Shanghai IPO&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;maccus.fr 上的一篇文章解读了 2026 年 12 月 10 日路透社的一篇独家报道：两名匿名消息人士称，DeepSeek 目标是在上海科创板获得约 2500 亿美元的估值，计划在 2027 年 2 月 6 日前提交上市申请，并于 2027 年年中前后开始交易。这一估值将是 2026 年 10 月那轮融资所获 900 亿美元（超过 6000 亿元人民币）估值的近三倍，而那轮融资募资超过 1000 亿元人民币；它也是 2026 年 6 月那轮融资约 520 亿美元估值的约五倍。一位消息人士称，预计提价和机构采用将大幅提振营收；文章拿这一说法与 DeepSeek 自身的定价作对照：V4 Pro 在高峰时段每百万输出 token 收费 3.96 美元，而 V4.1 Flash 为 1.20 美元；文章还指出，DeepSeek 尚未宣布或确认任何消息。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 讨论串一开始是众人围攻消息来源而非故事本身：评论者指出 maccus.fr 是一家发布 AI 摘要的营销/SEO 机构，指出有虚假账号为其投稿点赞，并要求封禁该域名——有人照办并贴出了路透社原文。随后讨论转向谁才是 AI 竞赛的真正赢家，一大阵营认为 Google 处境最优，因为它拥有完整的自研技术栈和算力；另一些人提名 Amazon，称其为“LLM 界的丰田”，其费用被打包进 AWS 账单；还有少数人表示，无论怎样中国都会扶持自己的冠军企业。关于估值本身，最尖锐的分歧在于倍数：一些人认为相对于约 10 亿美元的估计营收，2500 亿美元荒谬至极，并将其与 Intel 或阿里巴巴约 2200 亿美元的市值相比；另一些人则认为，与 Anthropic 的差距可以用营收（约 800 亿美元的年化流水）以及美国市场准入和政治关系来解释，而非任何技术护城河——对此有人反驳说，市场准入本身就是政治产物。还有一个分支讨论称赞 DeepSeek 模型的每 token 价格，但指出如果竞争对手领先，它并没有真正的护城河，并怀疑它在实际工作中是否真的优于 Claude、Codex 或 Gemini。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843048"&gt;r721&lt;/a&gt;: 指出所链接的网站是一家发布 AI 摘要的营销机构，其他评论者补充说其帖子似乎由虚假账号推广。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843087"&gt;peri-cl&lt;/a&gt;: 贴出了原始的路透社独家报道（“消息人士称 DeepSeek 考虑 2500 亿美元 IPO 估值，2 月初提交申请”），而文章只是对其做了摘要。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842988"&gt;zetazzed&lt;/a&gt;: 为对比给出了数字：Anthropic 年化营收超过 800 亿美元，而 DeepSeek 估计接近 10 亿美元，因此估值差距并不显然是炒作。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50841026-zh-cn</id>
-    <title>Gemini Transcribe 1</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-2"/>
-    <published>2026-12-10T19:59:58+00:00</published>
-    <updated>2026-12-10T19:59:58+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 2 名 · &lt;a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/"&gt;blog.google&lt;/a&gt; · 254 分 · 130 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50841026"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;Google 发布了两款新的语音转文字模型：Gemini Transcribe Live 1 用于实时流式转写（支持 88 种语言，专为 8kHz 电话音频以及嘈杂环境下的语音智能体轮流对话而设计），Gemini Transcribe 1 用于批处理任务（支持 93 种语言、最长 8 小时音频、词级时间戳，在 15 分钟以内的片段上最多支持 8 位说话人，且比 Gemini 3.5 Transcribe 快约 30%）。两者均最多接受 1,000 个自定义词汇。Google 声称在 Artificial Analysis 上流式 WER 为 2.6%，并在 Voice Arena 上排名第一，在 25 种 FLEURS 语言中有 19 种 WER/CER 低于 5%。两者即日起在 Gemini API 和 AI Studio 中提供，并正在陆续登陆 Gemini 应用、YouTube 自动字幕、Chrome 和 Antigravity；Pipecat、Agora、LiveKit 和 Stream 正在集成该实时模型。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 讨论区的意见分歧很明显。得票最高的反应是恐惧而非兴趣——担心每一间屋子里的每一段对话很快都会被转写并永久保存——下面跟着一长串半开玩笑的建议，讲如何污染自己的数据；也有人反驳说电话通话早已被转写多年，而录音终将像互联网上的大多数内容一样丢失。一个由从业者密集参与的讨论分支在争论成本：一位评论者估算 Transcribe 1 为每小时 $0.19、Live 1 为每小时 $0.38，相比之下自托管的 Parakeet 或 Cohere 2 更便宜；他认为除非你需要那样的 WER，否则很难为这个价格找到理由。另一些人则反驳说，与语音智能体所取代的每小时 $20 的人工相比，每小时 $0.38 微不足道；而且已经有人通过 WhisperLiveKit、FluidAudio 或 Simon Willison 对 Cohere 2 的取巧做法，以接近流式的方式运行这些开源模型。一位怀疑者指出 Parakeet 会弄乱数字串——把「1,215」输出成「one tho 1,215」——因此字母数字账号代码这一说法才是真正值得付费的理由。其他人认为自定义词汇表才是面向市政会议、医学术语等领域工作的差异化优势；Whisper 加一遍 LLM 清理在很大程度上已经解决了转写问题；而实时模型缺少说话人分离（diarization），让他们重新回到 Soniox。场外最响亮的是一片对命名方式的普遍嘲讽，因为按理说 Gemini Transcribe 1 是 Gemini 3.5 Transcribe 的后继版本。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50841744"&gt;marshalla&lt;/a&gt;: 实测细节：Parakeet 会破坏跨越其 15 秒窗口的数字，因此他们微调了一个输出口语化数字的版本，并让一套 harness 取多轮结果中最可能的那一个，已发布在 Hugging Face 上。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50841779"&gt;bakkoting&lt;/a&gt;: 一条详细的抱怨：博客中的链接会重定向到通用的音频理解文档，实时转写文档只能通过 llms.txt 找到，而且实时模型没有说话人分离，所以他们继续用 Soniox。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50841140"&gt;daemonologist&lt;/a&gt;: 具体定价：Transcribe 1 约为每小时 $0.19，Live 1 约为每小时 $0.38；除非 WER 的提升对你很重要，否则这比自托管的 Parakeet 或 Cohere 2 高出一个数量级。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50836606-zh-cn</id>
-    <title>丹麦非营利 Facebook 替代品两天内就达成了原定两年的用户目标</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-3"/>
-    <published>2026-12-10T19:59:57+00:00</published>
-    <updated>2026-12-10T19:59:57+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 3 名 · &lt;a href="https://maccus.fr/en/theta-danish-social-network/"&gt;maccus.fr&lt;/a&gt; · 772 分 · 345 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50836606"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Danish nonprofit Facebook alternative passed its two-year user goal in two days&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;maccus.fr 上的一篇文章，汇总了 Ritzau、AFP 和 DR 的报道，内容关于 Theta：一个由合作社 Os &amp;amp; Data 运营的丹麦非营利社交网络，由八家丹麦基金会（包括 TrygFonden 和 Bikubenfonden）资助，两年预算超过 2500 万丹麦克朗（约合 330 万欧元）。它于 2026 年 12 月 6 日至 7 日开放 beta，两天后有 86,000 个账户，到 12 月 9 日达到 98,000 个，而目标是到 2028 年底拥有 50,000 名用户；注册需要 MitID 或持护照进行视频通话，重点放在群组、活动和消息上，而不是信息流，目前没有广告。文章还提到，DR 用别人的 MitID 以一位合作伙伴的名义创建了假个人资料，此后 Theta 承诺提供自愿的姓名验证；同时 Facebook 在丹麦仍有约 470 万用户，而 Theta 只有 98,000。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 主流观点认为，聚焦群组是明智的押注：几位丹麦人表示，当地足球俱乐部、童子军和邻里群组是他们仍然保留 Facebook 的唯一理由，而由 MitID 支持的身份层意味着没有机器人，也没有用完即弃的喷子账号。怀疑者反驳说，注册不等于留存——达成的目标还不到丹麦人口的 1%，而过去的替代品（Ello、Bluesky、Mastodon）都是先激增后消退；真正的考验是那 48,000 个已映射的群组及其志愿管理员是否真的会迁移过来，讨论串里的丹麦人还提到更早的一次尝试 meningspunktet.dk。KYC 让讨论尖锐地分成两派：一些人称它比 Facebook 更糟，因为它使国家可以追踪谁说了什么；另一些人——包括注册了的非丹麦人——则认为，一个经过验证的账号加上可选的化名和多个个人资料，是为问责付出的合理代价，而且丹麦人就是比信任 Meta 更信任自己的政府。资金是另一个担忧：基金会资金和捐款被视为不稳定，有人建议采用类似公共广播的征收方式、合作社会员费，或按用户收取象征性费用。一个持续存在的元讨论指出，所链接的文章本身看起来像 AI 生成的（一天内发了 15 篇帖子），评论者转而贴出 DR 和 CPH Post 的链接，并纠正其关于所有权和「数据仅存储在丹麦」的说法。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50837196"&gt;ramon156&lt;/a&gt;: 认为所链接的帖子是 AI 生成的，并对其事实核查：所有者是 Foreningen Theta 而非 Os &amp;amp; Data，「永久无广告」和「防止冒充」的说法没有依据，数据是通过美国和德国的服务处理的，并非只存储在丹麦。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50836879"&gt;peri-cl&lt;/a&gt;: 称这个故事首次登上 HN 是 SEO 机器人刷量的 AI 垃圾信号，并链接了两篇由人类撰写的替代报道，来自 DR 和 Copenhagen Post。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50838228"&gt;ulrikrasmussen&lt;/a&gt;: 一位只为本地社团群组才保留 Facebook 的丹麦人希望这件事成功，但对此存疑，因为要取代 Facebook，冬季游泳俱乐部和体育协会必须真的迁过去，他还提到去年的更早尝试 meningspunktet.dk。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50842801-zh-cn</id>
-    <title>The Vulnerability Flood Is 40 Years of Technical Debt by Gene Spafford [pdf]</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-4"/>
-    <published>2026-12-10T19:59:56+00:00</published>
-    <updated>2026-12-10T19:59:56+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 4 名 · &lt;a href="https://spaf.cerias.purdue.edu/pers/Spafford-DontBlameTheAuditor-preprint.pdf"&gt;spaf.cerias.purdue.edu&lt;/a&gt; · 21 分 · 13 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50842801"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;Gene Spafford（普渡大学 CERIAS）的一篇预印本，认为当前漏洞披露的洪流不是危机，而是一次审计：AI 工具不过是在阅读业界多年来交付并拖延修复的有缺陷代码，他称之为蓄意的技术债。他提出的补救办法是工程纪律加上 AI 辅助重写，而不是更多的打补丁。PDF 本身无法抓取，因此本文仅依据标题、所引摘要和讨论串。&lt;/p&gt;
-&lt;p&gt;&lt;em&gt;未能读取原文：not a web page (application/pdf)&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 讨论串基本接受这一前提：这些警告早已有之——一位评论者称，大部分债务发生在 1990 年代初到 2019 年之间，这一点毫无争议。真正的分歧在于「技术债」这个说法：一派人认为这是让开发者卸责的委婉语，他们拿了钱就该把软件写对；另一些人则主张上限由管理层决定，明知而接受一个妥协方案与单纯的马虎不同，而当组织从未打算偿还这笔债时，它实际上只是在将成本外部化。有几位评论者指出一个冷峻的事实：Spafford 提出的两项补救措施——工程纪律与 AI 辅助重写——大概只会到来其中一项。还有人怀疑正文是 AI 写的，并就是否重要意见分裂，一人认为名气更大的作者理应被以更高标准要求；最后一条讨论则挑剔标题，认为它暗示那 40 年的债务是 Spafford 本人造成的。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843464"&gt;yogurt-male&lt;/a&gt;: 认为开发者只能在管理层允许的范围内执行标准，因此把 100% 的责任归到他们头上是错误的。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843364"&gt;Ouman&lt;/a&gt;: 划出一条明确的界线：组织从未打算偿还的债务不是技术债，而是外部化的成本。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843357"&gt;tonymet&lt;/a&gt;: 直接否定这一框架，称「技术债」是逃避的借口，业界已经拿到了足够的报酬去产出正确的软件。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50837516-zh-cn</id>
-    <title>Qwen-SVG</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-5"/>
-    <published>2026-12-10T19:59:55+00:00</published>
-    <updated>2026-12-10T19:59:55+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 5 名 · &lt;a href="https://github.com/QwenLM/Qwen-SVG"&gt;github.com&lt;/a&gt; · 510 分 · 75 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50837516"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;Qwen（阿里巴巴）发布的一项研究成果，以 GitHub 仓库加一份技术报告（Qwen-SVG-tech-report.pdf）的形式发布，提出用单一代码表示多模态输出：形状与渐变用 &amp;lt;path&amp;gt;/&amp;lt;linearGradient&amp;gt;，动效用 &amp;lt;animateTransform&amp;gt; 或 CSS @keyframes，文字用 &amp;lt;text&amp;gt; 或 &amp;lt;path&amp;gt; 书法笔画，音频则用 &amp;lt;cosine&amp;gt; 元素承载来自 C-DCT（类 MDCT）变换的量化余弦系数，并在 JavaScript 中解码。其 demo 把一个哆啦A梦喝茶场景——图像、动画、字幕和语音——打包进一个 SVG 文件，另有一个音频示例用 107 行代码重建出 73,168 个采样（16 kHz，64 ms 窗长，32 ms 帧移）。作者将其定位为从「感知真实感」迈向「语义统一」的一步，并承认 SVG 的表达能力有限，这只是一次初步探索。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 讨论串对可编辑、可手动修补的矢量输出相较于扩散模型表现出热情——一位有文生 SVG 图标用例的评论者说，早先的模型只会输出密集曲线而非简单形状，这恰恰让「在 Inkscape 里打开文件」失去了意义——但最响的声音是对究竟交付了什么感到困惑。多人都指出 README 里没有 prompt/输出示例、没有模型规模、也没有权重下载链接，于是「开放权重」的说法在讨论中被纠正；另一些人指向论文第 12–13 页找示例，并抱怨完全没有一张与既有 SVG 生成模型 Quiver AI 对比的基准表格。另一条并行的争论围绕版权：README 横幅里的哆啦A梦和蜡笔小新示例招致批评，少数人为无视 IP 辩护。支线讨论质疑 SVG 是否适合作为底层载体（一个 PDF/CSS 式的「弗兰肯斯坦虚拟机」、空间效率低，更适合专门的格式），并指出 Firefox 和 Safari 在重度 SVG 滤镜上仍远远落后于 Chrome。反复出现的玩笑是：这终于回答了「骑自行车的鹈鹕」SVG 基准。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50841531"&gt;dragonwriter&lt;/a&gt;: 仔细读完博客、论文和 GitHub 之后，仍然无法判断 Qwen-SVG 究竟是指这种格式、一个生成该格式的特定 LLM/微调模型、一个 JS 渲染库，还是三者兼有——也无法判断那些样例是模型输出还是手工制作的格式演示。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50838557"&gt;octoberfranklin&lt;/a&gt;: 纠正另一位评论者：这些权重根本没有下载，所以尽管 Qwen-SVG 被描述为开放权重，它实际是闭权重模型。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50839586"&gt;amluto&lt;/a&gt;: 在 GPT-6.2 和 Gemini 上跑了「水彩画鹈鹕」这个 prompt，认为当前模型已经比人们以为的走得更远——Gemini 画出了一幅精细的纸张与纹理画作，可能是把栅格图像交给 Nano Banana 生成后再描摹出来的。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50838361-zh-cn</id>
-    <title>AlphaFold Kinome：绘制细胞的内部接线图</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-6"/>
-    <published>2026-12-10T19:59:54+00:00</published>
-    <updated>2026-12-10T19:59:54+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 6 名 · &lt;a href="https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/"&gt;deepmind.google&lt;/a&gt; · 214 分 · 31 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50838361"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: AlphaFold Kinome: Mapping the internal wiring of the cell&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;一篇 Google DeepMind 博客文章，宣布了「AlphaFold Kinome」，这是 AlphaFold 蛋白质结构工作的一次延伸——从单个折叠蛋白扩展到激酶信号网络，即调控细胞内各种事件的那套磷酸化接线。此处无法获取所链接的页面（抓取到的文章文本是无法读取的二进制），因此方法和结果的具体细节只能来自标题和评论串。评论者将其描述为激酶–底物关系与磷酸化位点的图谱，也就是说，它是一个对始终处于运动之中的系统所作的静态结构图景。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 该讨论串分成了两场争论。较大的一场是围绕 DeepMind 声誉的代理人战争：几位评论者称赞 Demis Hassabis 是一位有原创性的研究者，并指出 DeepMind 是唯一拿过诺贝尔奖的 AI 实验室；另一些人则说 AlphaFold 被过度吹捧——大约十年过去，还没有一种药物由它衍生而来，它只是简历上的引用，而非疗法。有制药相关背景的评论者强烈反驳，称 AlphaFold 的结构在整个行业的结构导向设计和对接中被常规使用，而临床时间线使得「还没有药」成了一个不合理的检验标准；其中一位指出 John Jumper 已转投 Anthropic。另一场争论是科学性的：结构图谱不是动态模型，因为人类约有 500 种激酶和约 12 万个磷酸化位点，它们的活性和暴露情况随细胞类型、区室和一天中的时间而变化，所以这缩小了候选搜索空间，但并不能预测某个特定时刻细胞在做什么。一个旁支讨论在争论自动化湿实验室何时到来，估计范围从 1–2 年内实现 10–100 倍的吞吐提升，到 2029–2030 年实验室本身到位、再到 2030 年代中后期生物学才看起来「被解决」。大致共识是：这是有用的基础设施，与湿实验室工作互补而非替代，而且比其他实验室的生物公告（Anthropic 的 biolab、OpenAI 的 GPT-Rosalind）更受好评——评论者说后者迄今没有产出任何东西。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50840657"&gt;BDPW&lt;/a&gt;: 一位评论者说，在每一家制药公司的活跃项目中，AlphaFold 结构都被用于结构导向设计、对接和生成式方法——虽然不完美，但非常实用，无论公众是否看得到。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50838882"&gt;tgbugs&lt;/a&gt;: 一位从业者认为，在规模上对 AlphaFold 的蛋白质结构做实验验证是难以做到的，而检查磷酸化状态则是可行的，因此他们更愿意把 AlphaFold 当作一种粗略的工具来缩小搜索空间，而不是把它当作直接的结构答案。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50841456"&gt;randomImmigrant&lt;/a&gt;: 详尽的生物学依据：约 500 种激酶和约 12 万个磷酸化位点，活性位点集中在无序连接区，位点被动态隔离和释放，使激酶充当可调的分布式 AND 门——这意味着这张图谱缩小了候选范围，但如果没有实验，就无法预测任何时刻细胞中正在发生什么。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50836021-zh-cn</id>
-    <title>Cloudflare 被迫从比利时撤出 1.1.1.1</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-7"/>
-    <published>2026-12-10T19:59:53+00:00</published>
-    <updated>2026-12-10T19:59:53+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 7 名 · &lt;a href="https://blog.cloudflare.com/1111-withdrawal-from-belgium/"&gt;blog.cloudflare.com&lt;/a&gt; · 931 分 · 573 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50836021"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Cloudflare&amp;#x27;s forced withdrawal of 1.1.1.1 from Belgium&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;Cloudflare 表示，它将于 2027 年 1 月 2 日起停止响应来自被地理定位到比利时的 IP 地址的 DNS 查询，而不是遵守比利时法院的命令。布鲁塞尔法语商业法院应体育流媒体 DAZN 和 The 12th Player 的请求，命令 Cloudflare、Google 和 Cisco 通过其公共解析器屏蔽涉嫌侵权的网站，对不遵守者处以每天 10 万欧元的罚款；Cloudflare 已提起上诉，但表示罚款可能在上诉审理之前就开始累积。该文章认为 DNS 屏蔽对盗版无效且不成比例，并警告比利时的 ISP、医院、银行、欧盟机构和硬编码了解析器的物联网设备将在毫无解释的情况下失效，还指出地理定位错误也可能波及法国北部和荷兰南部的用户。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 讨论区里主要是欧洲评论者在哀叹这一决定——「搬起石头砸自己的脚」——有几个人将矛头指向技术上无知的法院而不是整个欧盟，一位比利时人指出当地媒体完全没有报道此事，而且当网页开始加载不出来时大多数人只会一头雾水。最尖锐的分歧在技术层面：一方坚称按国家过滤结果并不比 Cloudflare 已经在做的地理封锁难多少，这实际上是一个为了避免开创先例而做出的商业决定；而运行过 DNS 的工程师则持相反意见——公共解析器是单一且全球一致的数据库，客户端 IP 是不可靠的地理定位信号，按国家返回不同答案将需要重构整个服务。评论者还指出，Cloudflare 已经在运营带有屏蔽列表的 1.1.1.2「for Families」（而且法国正是用这一点来针对 Quad9），有人提出把 1.1.1.2 改道或返回一个解释性落地页而不是硬报错，并指出重定向会破坏 TLS 和备用解析器。一股反复出现的反调认为 Cloudflare 是一个惯常的恶意行为者，为了 CDN 收入而庇护盗版网站，现在却在扮演受害者，而守法并上诉才是正常选项；实用建议包括改用 ISP 的解析器、运行本地递归解析器，或使用欧盟资助的 DNS4EU。有几个人预测真正的损害是硬编码了解析器的物联网设备变成砖头，并援引 Quad9 退出法国的先例，还有人提到西班牙——据称在足球比赛期间 Cloudflare 的 IP 会被整体封锁。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50836414"&gt;tristor&lt;/a&gt;: 一位 DNS 运营者对「这只是地理封锁」说法的反驳：客户端从不告诉解析器自己所在的国家，解析器不会根据客户端 IP 改变答案，而 DNS 是一个全球分布、最终一致的数据库，并不按地理位置分片——提供按国家区分的结果将意味着重构，该评论者还抱怨大多数回复把网络层和应用层混为一谈。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50840110"&gt;mmaunder&lt;/a&gt;: 补充了该命令的具体范围：约 130 个盗版流媒体域名承载着 DAZN 的比利时足球赛事，罚款为每个比赛日 10 万欧元，每家公司上限 2000 万欧元，这就是 Cloudflare 选择撤出而不是屏蔽的原因。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50836335"&gt;cloudrkt&lt;/a&gt;: 给受影响比利时人的实用替代方案：DNS4EU，一个由欧盟共同资助、完全运行在欧洲基础设施上的公共解析器。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50837118-zh-cn</id>
-    <title>GitHub Sponsors 在一笔 1k 美元捐款上收取了 1k 美元费用</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-8"/>
-    <published>2026-12-10T19:59:52+00:00</published>
-    <updated>2026-12-10T19:59:52+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 8 名 · &lt;a href="https://hyperknot.com/blog/github-sponsors-fee-bug/"&gt;hyperknot.com&lt;/a&gt; · 2,637 分 · 708 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50837118"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: GitHub Sponsors took a $1k fee on a $1k donation&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;OpenFreeMap 的维护者（hyperknot）报告称，GitHub Sponsors 一直在一次性赞助中悄悄把捐款金额和处理费用对调。一位组织捐款者捐了 1,000 美元，却被扣了 1,060 美元，而维护者只收到 60 美元——即 6% 的组织费用；而个人捐款（0% 费用）则支付了 0 美元，尽管赞助者已被全额扣款。在大约两年时间里，约有 5,400 美元的一次性赞助从未到达项目方；该帖还指出，OpenFreeMap 目前每月服务 2.19 亿独立访客，每月流量 2 PB，而赞助收入约为每月 1,100 欧元。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: GitHub 员工在讨论串中出现了两次，第一次是含糊的「我们正在调查」，后来给出了具体范围：不到 20 位维护者，总额略低于 2 万美元，缺陷已修复并正在部署，受影响的维护者将收到赞助者原本打算给的金额。评论者大多愤怒而非安心——他们质疑「数量很少」的说法，要求补发款项并支付利息，并反复指出 2024 年 12 月的一次社区讨论报告了同样的问题，却被关闭且没有任何回复，认为在微软没有负面公关就不会有行动。少数人对「欺诈」的说法提出反驳：欺诈需要意图，大型计费系统确实常常未经审计，几位有支付/会计背景的评论者分享了自己遇到金融代码错误上线的经历（其中一位提到花旗 5 亿美元的 UI 失误）——而一位计费后端工程师则认为，他所在规模的 marketplace 公司会在对账中发现这个问题。其他人指出这个缺陷看起来并非普遍存在，因为至少有一位评论者检查了 4 月的一笔一次性捐款，发现处理正确。实用建议是停止使用一次性赞助，改用 Liberapay 或 Gumroad，或者干脆寄一封催款函。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842350"&gt;cassidoo&lt;/a&gt;: GitHub 的 Cassidy（cassidoo）给出了官方范围：不到 20 位维护者，总额略低于 2 万美元，缺陷已修复并正在部署，受影响的维护者将获得赞助者原本打算给的金额。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50839902"&gt;thomascountz&lt;/a&gt;: 一位为全球 marketplace 构建开票系统的工程师说，这种情况在那里绝不可能存活：测试商户、每月手动核对发票，以及对每笔付款的客服分流，即使是在 Ruby/Rails 的账本代码上也是如此。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842290"&gt;joe-excom&lt;/a&gt;: 另一位维护者说，一笔约 5 千美元的付款已被扣留近三个月，超过 GitHub 声明的 60 天持有期，而两张支持工单都没有得到回复，他认为这个问题是 Sponsors 支持体系的系统性问题。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50798046-zh-cn</id>
-    <title>Raspberry Pi 5 迎来挂起到内存支持</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-9"/>
-    <published>2026-12-10T19:59:51+00:00</published>
-    <updated>2026-12-10T19:59:51+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 9 名 · &lt;a href="https://blog.adafruit.com/2026/12/07/raspberry-pi-5-finally-sees-suspend-to-ram-support/"&gt;blog.adafruit.com&lt;/a&gt; · 209 分 · 83 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50798046"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Raspberry Pi 5 sees suspend to RAM support&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;所链接的 Adafruit 博客文章（返回 HTTP 403，无法阅读）报道称 Raspberry Pi 5 现在支持挂起到内存（suspend to RAM）——即笔记本电脑合上盖子时进入的低功耗状态。评论者指向了 Raspberry Pi 基金会 underlying 的公告，其中引用仅主板在挂起状态下为 230–370 mW、插墙实测约 450 mW，而空闲时约为 3 W，并指出不支持 USB 唤醒或局域网唤醒。该功能适用于所有使用 BCM2712 芯片的主板，包括 CM5。&lt;/p&gt;
-&lt;p&gt;&lt;em&gt;未能读取原文：HTTP 403&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 这条帖子里很大一部分讨论针对的是标题而非功能本身：好几位读者读了好几遍才解析出「sees suspend to RAM support」，把它当成了一则内存短缺的新闻（Pi 的价格和库存一直波动），并怀疑文案是 LLM 写的；建议的改法是「Pi 5 finally gets suspend-to-RAM support」。实质性的争论在于这功能有没有使用场景：一方说 450 mW 对电池供电来说太高，ESP32 的功耗要低得多，而且没有局域网唤醒还不如直接关机；另一方则算了一笔账（60 Wh 电池下约 20 小时的空闲续航变成大约 130 小时，超过五天），并举出车载信息娱乐系统、太阳能延时摄影相机和 cyberdeck 作为真正的受益场景。450 mW 这个数字引来了纠正——它是插墙测得的，包含交流适配器的损耗，一位自己实测 Pi 5 的评论者得到 150 mW，Raspberry Pi 将此差异归因于芯片体质差异以及更新的 D0 芯片版本。跑题的内容包括：有人希望逆向工程 Broadcom 的专有固件（被认为不太可能），RISC-V 单板计算机仍无法可靠地启动到显示输出，以及一条长长的支线讨论：为什么手机和 Mac 睡眠毫无问题，而现代 x86 笔记本却丢掉了 S3 睡眠。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50839236"&gt;geerlingguy&lt;/a&gt;: geerlingguy 在自己挂起的 Pi 5 上测得 150 mW，并说 Raspberry Pi 在论坛上告诉他该数值因芯片而异，很可能在不同版本之间也有差异，比如更新的 D0 硅片。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50838626"&gt;wzdd&lt;/a&gt;: 指出 450 mW 是经过交流适配器后插墙测得的值，而基金会自己的文章说裸板为 230–370 mW——这才是电池使用场景下真正重要的数字。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50839951"&gt;MSFT_Edging&lt;/a&gt;: 第一手说明：Pi 5 超出规格的 5 V/5 A USB-C 供电要求让电池供电很别扭，有人做了 2 合 1 的 USB-C 转接器，把两个 PD 电源并联使用。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50821619-zh-cn</id>
-    <title>想知道通用药名从哪来？答案是芝加哥的两位女性</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-10"/>
-    <published>2026-12-10T19:59:50+00:00</published>
-    <updated>2026-12-10T19:59:50+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 10 名 · &lt;a href="https://www.latimes.com/business/lazarus/la-fi-lazarus-drug-names-20190719-story.html"&gt;latimes.com&lt;/a&gt; · 182 分 · 75 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50821619"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Wonder where generic drug names come from? Two women in Chicago, that&amp;#x27;s where&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;这是 David Lazarus 于 2019 年在《洛杉矶时报》撰写的一篇消费者专栏，回答读者关于药品广告括号中那些名字的疑问——rivaroxaban、adalimumab、empagliflozin。文章介绍了美国医学会下属的 USAN（United States Adopted Names，美国采用名称）项目：本质上就是两个人，Stephanie Shubat 和 Gail Karet，每年大约拟定 200 个新的通用名，并向一个每年开两次会的五人 USAN 委员会提交建议。名字由统一的「词干」加上一个自造前缀构成：词干对应药物的结构或类别，前缀则不能让人联想到品牌名（辉瑞为 Celebrex 起的 celecoxib「放到今天不会被批准」），不能在任何语言中有冒犯含义（「privi」因听起来像茅房而被否决），并且要避开 W、K、H、J 和 Y，以便非英语母语者发音；由于约 11,000 个名字已被占用，Shubat 承认自己会从车牌和宠物名字里挖掘前缀。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 这个讨论串最有价值的贡献，是文章没讲到的知识：后缀才是有信息量的部分，多位评论者列出了命名惯例——-mab 表示单克隆抗体，-nib 表示激酶抑制剂，-pril 表示 ACE 抑制剂，-siran 表示 RNA 沉默剂，-azepam、-caine 等。一位拥有化学学位的麻醉科医生逐音节拆解了 rocuronium（季铵、甾体骨架、类箭毒作用、起效快），随后又补充了酰胺类与酯类 -caine 的区别。评论者对文章禁用某些字母提出异议——K 不过是「can」里的 C——其他人则澄清，真正的问题在于跨语言中拼写与发音的歧义，而非字母本身的读音。还有一场争论围绕「是否该花钱雇两个人做『Codex』三分钟就能完成的事」展开；回复指出 LLM 无法可靠地数音节或判断冒犯性，其中一人更借此批评把雇佣纯粹当作成本问题的思路。其他讨论包括：德国人指出他们的药盒上只写 Ibuprofen 或 Omeprazol；临床医生为通用名辩护，认为它比品牌名有用得多（-cycline 家族一目了然，而 Vibramycin 和 Nuzyra 则不然）；还有一个子讨论提醒，美国 Sudafed PE 中的 phenylephrine 是为了规避伪麻黄碱销售限制而换上的无用减充血剂。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50839805"&gt;devilbunny&lt;/a&gt;: 一位麻醉科医生逐段拆解了 rocuronium：-ium 表示带电荷的季铵，无法穿过血脑屏障；-on- 表示甾体环；-cur- 表示类箭毒作用；Ro- 则表示刻意较弱的受体亲和力，从而带来快速起效。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50841608"&gt;devilbunny&lt;/a&gt;: 同一位拥有化学学位的麻醉科医生补充道，酰胺类局部麻醉药在 -caine 前加一个「i」（lidocaine、bupivacaine），而酯类则不加（procaine、tetracaine）；非甾体类肌松药则去掉 -on-（atracurium、tubocurarine）。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50841642"&gt;munificent&lt;/a&gt;: 一则关于品牌替换的尖锐纠错：在伪麻黄碱销售受到限制后，强生把美国版 Sudafed 换成了 phenylephrine——FDA 顾问称其无效——以便让它继续摆在开放货架上；真正的 Sudafed 和 NyQuil D 仍含伪麻黄碱。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50842243-zh-cn</id>
-    <title>CSS Wrapped 2026</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-11"/>
-    <published>2026-12-10T19:59:49+00:00</published>
-    <updated>2026-12-10T19:59:49+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 11 名 · &lt;a href="https://developer.chrome.com/blog/css-wrapped-2026"&gt;developer.chrome.com&lt;/a&gt; · 21 分 · 6 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50842243"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;Google Chrome 的 DevRel 团队发布了第四份年度 CSS Wrapped 盘点，指向 chrome.dev/css-wrapped-2026 上的一个交互式站点，演示了 2026 年 Chrome 中发布的 33 项 Web 平台特性——比 2024 年版重点展示的 17 项有所增加。这些特性分为五类：基础 UI 组件、动态交互、布局与字体排印、CSS 生产力，以及演进中与下一代 API。博文本身只是对该演示站点的简短指引，而不是详细的技术说明。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 这个讨论串规模不大，但持怀疑态度者居多。最积极的评论者列出了他认为真正令人兴奋的特性——focusgroup、fit-text、乱序流式传输、html-in-canvas 和 margin-trim——并表示，在他当年手写 HTML/CSS/JS 的时候，这些特性本会带来很大不同。另外两人则质疑其厂商范围和实质内容：一人称其为几十项 Chrome 专属 CSS 特性，同时还扩大了浏览器的攻击面（「Chrome YOLOs」）；另一人表示，基础 UI 组件这一节实际上并没有展示任何可以取代 Web Components 的东西，而他认为这项技术已经浪费了 15 年。旁边还有一个分支讨论在嘲讽 Google 的自动翻译，它把页面标题译成了德语的「Preisvergleichsportal-Wrapped 2026」（意为「比价门户 Wrapped 2026」）。没有人质疑单个特性的实用性；分歧在于，浏览器专属、不断扩张的 CSS 面积是否算是一种胜利。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842691"&gt;pwmglenn&lt;/a&gt;: 给出了完整的交互式详解链接，并点名了他们认为最有价值的具体特性：focusgroup、fit-text、乱序流式传输、html-in-canvas 和 margin-trim。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842753"&gt;troupo&lt;/a&gt;: 欢迎基础 UI 组件，但认为 Web Components 是一次长达 15 年的弯路，并追问这许多 Chrome 专属特性究竟是真的标准，还是只是 Chrome 抢在共识之前发布。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843309"&gt;tethys&lt;/a&gt;: 指出 Google 自动翻译版的页面把它命名为「Preisvergleichsportal-Wrapped 2026」——即「比价门户 Wrapped」——大概是因为「CSS」被错误翻译所致。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50822096-zh-cn</id>
-    <title>坦克博物馆现已闭馆，264 处独立漏水点不断进水</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-12"/>
-    <published>2026-12-10T19:59:48+00:00</published>
-    <updated>2026-12-10T19:59:48+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 12 名 · &lt;a href="https://www.forcesnews.com/technology/land-vehicles/tank-museum-now-closed-until-further-notice-water-pours-264-separate-leaks"&gt;forcesnews.com&lt;/a&gt; · 16 分 · 27 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50822096"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Tank Museum now closed as water pours in from 264 separate leaks&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;位于 Bovington 的 Tank Museum 自 12 月 1 日起对游客关闭，如今表示无法确定何时重新开放；此前它记录了分布在 154 个地点的 264 处漏水，其中至少 28 处的水正渗到其 300 多件藏品中的车辆上，包括 Tiger 131 和 Little Willie。博物馆并不拥有这栋建筑：它属于 Ministry of Defence，由 Defence Infrastructure Organisation 管理，博物馆指责其多年疏于维护且没有缓解方案。MOD 表示承包商已于 12 月 3 日到场，博物馆已被告知在附带限制条件的情况下可以安全重开，并称开支必须与「运营优先事项」相权衡。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 整个讨论串大多是玩笑而非分析：有人误读成鱼类水族箱博物馆，有人提到 War Thunder 论坛泄密梗，有人拿 Beatles 的「Blackburn, Lancashire 有四千个洞」打趣，还有人建议建起水密墙，让博物馆变成「坦克中的坦克」。严肃的一条线是关于军事设施维护：几位评论者把这次闭馆看作国防不动产管理方式的症状，其中一位 US Navy 员工描述了一栋 1942 年的「临时」建筑，靠螺栓固定的外壳勉强维持，多年没有可用的火警报警器，还有一扇窗户最近炸裂。也有人反驳或把话题扩大——Fort Hood 不属于英国武装部队，而原藏于 Aberdeen Proving Ground 的美国旧装甲收藏据说正在 Virginia 锈蚀，所以美国也好不到哪里去。一位带着儿子飞越半个世界来看藏品的访客希望这些疏于维护的问题能得到解决，还有一位评论者推测，这栋建筑那独特的 Gehry 风格尖角屋顶才是根本原因。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843225"&gt;GlenTheMachine&lt;/a&gt;: 一位 US Navy 设施员工详述了数十年的维护拖延：一栋 1942 年的临时建筑被包上一层新外壳，空调在 65 至 80F 之间来回摆动，三年没有火警报警器，还有一扇窗户自行碎裂。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843409"&gt;mlhpdx&lt;/a&gt;: 一位带着儿子跨国飞来的访客认为，博物馆的价值在于车辆背后的研究与保存专业知识，而不只是硬件本身，并希望疏于维护的问题得到解决。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843397"&gt;panzagl&lt;/a&gt;: 指出原藏于 Aberdeen Proving Ground 的美国装甲收藏据说正在 Virginia 锈蚀，从而削弱了「这是英国独有的失败」这一暗示。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50842509-zh-cn</id>
-    <title>两项众议院法案针对开放权重 AI：KYC 审查与禁止权重发布</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-13"/>
-    <published>2026-12-10T19:59:47+00:00</published>
-    <updated>2026-12-10T19:59:47+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 13 名 · &lt;a href="https://twitter.com/superalesha/status/2130956967006908910"&gt;twitter.com&lt;/a&gt; · 65 分 · 32 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50842509"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Two House bills target open-weight AI with KYC checks and weight-release bans&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;这是 Alexey Fateev 在 X 上发布的系列帖，并非新闻报道，主张两项两党联合提出的众议院法案会威胁开放权重 AI。他称，TRACE Act（由众议员 Josh Gottheimer 和 John Moolenaar 于 12 月 9 日提出）将要求 Hugging Face 和 GitHub 登记所有上传或下载强大中国开放模型、智能体或网络工具的人，据报道，平台罚款最高可达 50,000 美元，用户罚款最高可达 10,000 美元；而 108 页的 SAFE AI Act 草案（由众议员 Sara Jacobs、Celeste Maloy、Don Beyer 提出，并获得 SB 1047 作者 Scott Wiener 支持）将在 CAISI 出具认定函后禁止美国发布权重，罚则为每天 100 万至 1,000 万美元、严格责任，并将量化、蒸馏、微调和合并归类为前沿模型。他还点出了金钱因素：Gottheimer 曾担任 Microsoft 总经理，以及 FEC 报告的 Anthropic 员工向两位 TRACE Act 提案人合计捐款 55,750 美元。该帖的语气（「WAKE THE FUCK UP」）属于倡导，除法案文本链接和一份众议院新闻稿外，未包含任何独立报道。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 该讨论串对这两项法案大多持反对态度，但并非一边倒。得票最高的评论者原则上主张最终应限制开放权重，将未来模型比作机枪或核武器，但同时承认这些法案毫无意义，因为攻击者极少在美国，而且当前开放模型还不足以危险到需要这些法案；若干回复反驳称，字节无法杀人，而且制造层面的限制（铀、生物武器）比信息更重要。一大派观点将法案视为监管俘获：「你们给 Anthropic 和 OpenAI 的订阅费正在发挥作用」，并指出每次推理都亏钱的公司有显而易见的动机通过立法消灭自由竞争，还预测这些措施会被塞进必须通过的支出法案。另一些人则没那么警觉，指出限制仅限美国，开放权重在欧盟及其他地区仍然可得，并以 Microsoft 对 Linux 的类比说明过度监管本会付出什么代价。值得注意的是，最尖锐的批评之一指向帖子本身：评论者反对用一篇全大写、满是感叹号的愤怒帖作为政策主张的来源，而不是法案文本或新闻报道。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843126"&gt;meowface&lt;/a&gt;: 自称支持限制开放权重这一总体理念，却仍称这些法案毫无意义，因为恶意用户身在国外，且当前开放模型还不够强大到需要它们——这是讨论串中最有实质内容的支持限制方声音。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843239"&gt;1659447091&lt;/a&gt;: 质疑为何故事链接到「某个愤怒的引战 guy」写的全大写、满是感叹号的 Twitter 帖子，而不是法案本身或真实报道。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843253"&gt;unitedfirmware&lt;/a&gt;: 主张信息并非武器的瓶颈——开放模型可以解释如何制造核装置，但没人能造出来——因此开放权重不构成合理的近期威胁。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50840628-zh-cn</id>
-    <title>Show HN: Cekura – 在语音 AI 中评测情商</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-14"/>
-    <published>2026-12-10T19:59:46+00:00</published>
-    <updated>2026-12-10T19:59:46+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 14 名 · 文字帖 · 29 分 · 23 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50840628"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Show HN: Cekura – Benchmarking emotional intelligence in voice AI&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;Cekura 是一家语音 AI 评测公司，已为语音 AI 团队做了两年的评测，如今推出了 CK-EQ，这是一项基准测试：它针对金融服务、医疗健康、销售和个人助理等场景，让七个语音智能体各跑 20 个场景，每个场景都是真实录音的对话，由 23 位付费的美国英语来电者参与，共 280 段对话，并由母语者标注员评分。它的主要发现是：当情绪被用语言明确说出时，智能体 100% 都能识别；但当情绪只通过语气传达时，识别率只有 2%；而且即便识别到了，大多数模型（ElevenLabs 除外）的语调调整都太少，而 ElevenLabs 又调整得太多。帖子中的例子包括：一个智能体主动提出为来电者已故的妻子补发一张新卡，以及 Gemini 在为一场死亡道歉时语气却显得欢快。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 这条讨论串几乎由创始人 Tarush 主导，他回答了几乎所有问题，而且常常用反问来回避批评。评论者追问方法论：一个被简化到极致的评分细则，是否会毁掉衡量情商的意义？是否使用了多位标注员，标注员之间的一致度又是多少？有几个人认为这个前提本身就是错的——一位评论者说，AI 永远不该试图建立情感连接，并引用了一个数据：五分之一的青少年表示自己与 LLM 伴侣形成了情感或恋爱关系；另一位则担心那些被优化成「促成成交」的销售智能体，对此有人回应说，真人销售代表本来就是这样对待客户的。一个反复出现的子话题指出了其中的经济悖论：一旦完美共情的 AI 对话成为常态，它反而会显得虚假，用户或许应该获得「情感偏好档案」（敏感型、厌世型、开朗型），而不是一个普适的理想人格。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842422"&gt;rsanyc&lt;/a&gt;: 提出了这个基准成败攸关的方法论问题：鉴于情商如此主观，每段对话由多少位标注员打分，标注员之间的一致度又是多少。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843356"&gt;mrtesthah&lt;/a&gt;: 一个强有力的反方论点：AI 永远不该试图与用户建立情感连接，认为结果将是精神疾病和更深的社交孤立，并引用了「五分之一青少年」的统计数据。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842744"&gt;atarus&lt;/a&gt;: 纠正了使用 WisprFlow 做情绪检测的建议，指出它只是一个仅做转录、不支持流式的模型，因此对语音智能体毫无用处。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50792353-zh-cn</id>
-    <title>晶体管线缆的未来是拓扑导体</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-15"/>
-    <published>2026-12-10T19:59:45+00:00</published>
-    <updated>2026-12-10T19:59:45+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 15 名 · &lt;a href="https://spectrum.ieee.org/semiconductor-transistor-interconnects-topological-conductors"&gt;spectrum.ieee.org&lt;/a&gt; · 33 分 · 5 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50792353"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: The Future of Transistor Wires Is the Topological Conductor&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;IEEE Spectrum 的一篇专题报道，讲铜互连在低于约 10 nm 时如何开始失去导电性，以及为什么拓扑半金属——它们在表面导电，而且越缩小导电性越好——是取代铜的最有希望的候选材料。新闻由头是 Eric Pop 的斯坦福团队 11 月 26 日发表在 Nature 上的一篇论文：宽约 9 nm 的磷化铌（NbP）纳米带电阻率接近 18 微欧姆·厘米，低于该尺度下任何已知的三维材料，而且电阻率一路下降，到约 6 nm 时仍在降低。IBM（钴硅化物，在 100 nm 以下电阻率下降 80%，线宽约 10 nm）和三星（磷化钼）也报告了相关的晶圆级工作，而康奈尔的 Judy Cha 则质疑斯坦福最好的样品是否真的靠拓扑机制导电，因为它们含有普通铌层。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 这个讨论串规模不大，更多是旁注式的议论而非辩论。klodolph 给出了唯一一处实质性的澄清：电阻率是欧姆乘以截面积再除以长度，所以标题里的数字取决于这种归一化方式，并不能直接与人们可能想到的体材料数值相比。hinkley 从实用角度提问：这些线缆是否适合信号传输而不适合配电，以及它们能否用在芯粒之间或电路之间——没有人回答。NuclearPM 开玩笑说，把几百万根这样的线束成一根电缆，你就得到了一个「勉强算超导体」的东西，只是还需要一些工程工作。esalman 翻出马斯克 2018 年的说法——「纳米」100% 是胡扯的同义词——用来论证马斯克才是那个在虚张声势的人。讨论串里没有人报告亲身的晶圆制造或互连经验，因此对文章实质内容完全没有反驳。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50841149"&gt;klodolph&lt;/a&gt;: 指出电阻率的含义是欧姆乘以截面积再除以长度，这是正确理解文中各项比较性说法（如认为 NbP 的电阻率低于该尺度下任何已知三维材料）的关键。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842776"&gt;hinkley&lt;/a&gt;: 提问这些导体是否只适合信号传输而不适合功率输送，以及它们是否适用于芯粒之间的互连——讨论串没有回答这一问题。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50841469"&gt;NuclearPM&lt;/a&gt;: 认为把数百万根这样的纳米线束成一根电缆，就会得到一个「勉强算超导体」，同时照例提醒这还需要工程上的努力。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50840177-zh-cn</id>
-    <title>既然热度几乎全在 AI 上，YC 现在还接受非 AI 创业公司吗？</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-16"/>
-    <published>2026-12-10T19:59:44+00:00</published>
-    <updated>2026-12-10T19:59:44+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 17 名 · 文字帖 · 104 分 · 103 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50840177"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Does YC still accept non-AI startups since most of the hype is all about AI?&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;这是一篇 Ask HN 文字帖，不是链接文章：正在做实体世界「职场 hospitality」创业公司的 ilyaster 提问，既然 YC 的新闻、X 账号和 RFS 清单似乎都被 AI 占据，Y Combinator 是否仍然投资非 AI 公司。该帖获得 104 分和 103 条评论，内容多为建议和辩论，而非来自 YC 的确定答复。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 主流观点是，「AI 公司」很快就会像「软件公司」或「移动网站」一样成为无意义的标签——每家公司都会用上 AI，所以主动宣称自己不是 AI 公司是个错误，几位评论者建议申请时不要用这种框架，同时要对 AI 如何影响业务有清晰的回答。一位 YC 员工 tomhow 主张，YC 投资的是任何有可信路径成长为巨大全球公司的团队，并称 pg 曾把某一期最有希望的一些创业公司称为非 AI 公司；怀疑者回应说这无法证伪，并指出各期看起来绝大多数都聚焦 AI。jjice 用 2026 年夏季公司名单反驳，点名 Hop Aero、TryNearby、Vestris 和 Ultrasonium 作为非 AI 例子，不过其他人指出其中多数仍在某处提到 AI 或在内部使用 AI。一个大型分支讨论列举了生硬硬凑的 AI 功能（Slack 给 9 秒视频做摘要、Yelp 的照片搜索把金枪鱼返回成鸡肉、Uber Eats 凭空编造食材），有人认为非 AI 可能成为高端卖点，另一些人引用 Pew 民调称约一半美国人对 AI 持负面看法——也有少数人坚持拒绝 AI 就像会计拒绝电脑。跑题内容涉及量子计算是下一个炒作周期，以及 Microsoft Research 对学术计算机科学的资助。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842120"&gt;tomhow&lt;/a&gt;: 在 YC 工作的 tomhow 说，YC 筛选的是通往巨大公司的可信路径，而不是「为 X 做 AI」的点子，并回忆 pg 说过某一期最有希望的一些创业公司并非与 AI 相关。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50840302"&gt;jjice&lt;/a&gt;: jjice 贴出 2026 年夏季那一期的链接，并点名四家描述中完全没提 AI 的公司：Hop Aero、TryNearby、Vestris 和 Ultrasonium。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842862"&gt;WaltPurvis&lt;/a&gt;: WaltPurvis 反驳反 AI 情绪只是科技泡沫幻觉的说法，引用 Pew Research 2026 年 12 月的数据，显示约一半美国成年人对 AI 持总体负面看法。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50837498-zh-cn</id>
-    <title>游戏中的车辆编程</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-17"/>
-    <published>2026-12-10T19:59:43+00:00</published>
-    <updated>2026-12-10T19:59:43+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 19 名 · &lt;a href="https://wassimulator.com/blog/programming-vehicles-in-games"&gt;wassimulator.com&lt;/a&gt; · 138 分 · 36 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50837498"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Programming Vehicles in Games&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;这是作者在 Better Software Conference（2025 年 7 月 13 日）演讲的整理稿，面向想在游戏里放一辆车的开发者。文章主张游戏是体验而非物理引擎，并把一辆车拆成三个概念部件——发动机加变速箱作为扭矩计算器、轮胎作为与路面唯一的真实接触点以及一切力的来源、底盘作为普通刚体——并给出具体数字（5000 RPM 下 100 kW 约为 200 Nm，经过 4.2 的主减速比和 3.8 的差速器后，在接地点变成大约 9500 N 的力）。他追溯到自己那款 Steam 游戏 AV Racer：其伪造、靠手感反复调校的操控（Casey Muratori 告诉他，那感觉像在冰上开一辆车）最终在边界情况上崩掉；他的结论是，没有任何一款游戏——即便是高端模拟器——会以完整保真度模拟一切。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 讨论整体持肯定态度，最有实质内容的分支谈的不是物理而是输入转译：一位评论者逆向分析 Art of Rally，认为它用的就是最普通的 Pacejka 轮胎力模型，但用了一个 PID 控制器，把手柄摇杆位置转换成目标滑移角，这正是为什么可以靠着恒定油门、不打方向就维持漂移——这与那些为了牵引力控制和 ABS 而限制油门和刹车的游戏正好相反。一段较长的旁支讨论追问飞机是否更容易模拟；有几个人坚持认为汽车复杂得多（更多自由度、轮胎接触），另一些人则指出大多数飞行模拟器是把查表式气动数据接入 6DOF 刚体，并举例说 X-Plane 最偏物理，MSFS2024 不错但谈不上出色。有从业者补充了 tick 频率的细节——通常 120 Hz，Assetto Corsa 是 333 Hz，部分轮胎计算达到 1000 Hz 甚至更高——以及高速下减速带出现的混叠问题。反复出现的一个主题是手感胜过保真度：一位爱好者发现，一个忠实的模型在他加入车身侧倾、打滑音效等反馈之前根本无法玩；另一位则主张要「可信」而非「真实」，因为玩家根本感受不到那些力。书籍推荐集中在 Bosch Automotive Handbook 和 Milliken 的 Race Car Vehicle Dynamics。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50839137"&gt;exDM69&lt;/a&gt;: 称 Art of Rally 用的是普通的 Pacejka 轮胎物理，但把游戏手柄的转向输入送进一个以恒定滑移角为目标的 PID 控制器，这正是靠恒定油门接住并保持漂移如此好开的原因——并认为牵引力控制式的油门限制会毁掉极限驾驶。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50838254"&gt;herpdyderp&lt;/a&gt;: 一位爱好者报告说，一个物理上精确的车辆模型根本没法玩，而缺失的反馈（声音、可见的车身侧倾与重心转移、刹车痕迹）让驾驶感觉是错的，而不只是没打磨好。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842060"&gt;hbs18&lt;/a&gt;: 指出 Assetto Corsa 以 333 Hz 运行物理，而在高速下减速带无法用这个频率模拟，因为车辆实际上等于瞬移越过了那些凸起。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50797314-zh-cn</id>
-    <title>C# NATS：C# AI 与分布式计算</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-18"/>
-    <published>2026-12-10T19:59:42+00:00</published>
-    <updated>2026-12-10T19:59:42+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 20 名 · &lt;a href="https://github.com/nats-io/nats.net"&gt;github.com&lt;/a&gt; · 55 分 · 17 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50797314"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: C# NATS: C# AI and distributed computing&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;链接指向 NATS.Net 的 GitHub 仓库，它是 NATS 的官方 .NET 客户端，而 NATS 是一个分布式消息系统——此次重发是为了配合 v3.0.0 版本的发布。v3 新增了 OpenTelemetry 追踪与指标，加入 .NET 10 支持并移除了 .NET 6.0，目标框架为 netstandard2.0/2.1 加上 net8.0 与 net10.0（因此经由 .NET Standard 可支持 .NET Framework 4.6.2+ 与 Unity 2018.1+）。它涵盖 Core NATS 的发布/订阅与请求/应答、JetStream、键值存储、对象存储以及 Services，并被拆分为一个保守的、以协议对齐为核心的部分（NATS.Net）和迭代更快的「Orbit」包，同时提醒 NuGet 上的 NATS.Client 是更旧的、最终将被弃用的库。README 中没有任何专属于 AI 的内容，这正是评论区抱怨的主要问题。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 评论区对 NATS 作为消息代理基本持正面态度：有几个人说他们用 NATS 替换了其他 MQ 代理，称它是做纯发布/订阅时最省心的选择，还有人报告说用一个小规模的 t4g.small 集群推送了 2000 万条消息。分歧在于持久性和运维成本——一位评论者指出 JetStream 让 NATS 具备持久性，回复则追问这是否还能维持「省心」的承诺；最长的一条评论认为 Core 确实简单，但「正确地」运行一个集群涉及 Operator Mode 的 NKey/JWT 引导、密钥轮换，而在使用 JetStream 时还涉及磁盘吞吐与 RAFT 法定人数恢复的工作，并称 NATS 相关 provider 的 Terraform 支持很弱。另一个贯穿始终的话题是标题：多位评论者问 AI 的点在哪里，有人指出 README 从未提到 AI，称这个标题是标题党；另一些人则不以为意，说 NATS 恰好适合 agent 类工作负载，而且如今每个项目都把自己包装成 AI。一位 Go 用户补充说，嵌入式 NATS 在 .NET 之外也很有用。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842904"&gt;raffraffraff&lt;/a&gt;: 一条详细的生产环境警告：Core NATS 简单且快，但 Operator Mode 的 NKey/JWT 引导、密钥轮换，以及 JetStream 的磁盘吞吐和 RAFT 法定人数恢复，才是真正棘手的运维难点所在。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842668"&gt;lloydatkinson&lt;/a&gt;: 指出该库自己的描述是「Async .NET client for NATS: pub/sub, request/reply, JetStream, KV, Object Store, Services」，而 README 一次都没提到 AI，因此称这个标题是标题党。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50839620"&gt;KaiserPro&lt;/a&gt;: 一位实践者的经验法则：要一个省心的发布/订阅队列，NATS 就是首选；如果你既不能用 SQS 也不能用 NATS，要么是你做法有问题，要么你需要的是数据库——顺带提到了 pg-mq。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50842022-zh-cn</id>
-    <title>兽医和宠物主人表示：私募股权正在让宠物医疗变得更糟</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-19"/>
-    <published>2026-12-10T19:59:41+00:00</published>
-    <updated>2026-12-10T19:59:41+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 21 名 · &lt;a href="https://www.berkeleyside.org/2026/12/07/private-equity-veterinarian-pet-care"&gt;berkeleyside.org&lt;/a&gt; · 228 分 · 183 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50842022"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: Private equity is making pet care worse, vets and owners say&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;一篇 Berkeleyside 的报道讲述了兽医诊所被企业整合的现象，核心人物是 Francis Wong：他两岁的腊肠犬 Pluto 于 2022 年在 Berkeley Dog &amp;amp; Cat Hospital 因未被发现的内出血死亡，而他还被收取了 13,000 美元；由 KKR 拥有的 PetVet Care Centers 只在他签署保密协议（NDA）的前提下才提出退款。文章引用的数据显示，普通诊所的企业持股比例从 2015 年的 9% 上升到 2025 年的 25%，如今超过 75% 的专科诊所和 24/7 急诊诊所归企业所有，而兽医费用上涨了 66.5%，相比之下一般通胀约为 36%。文章还指出 Mars, Inc. 和 Chewy（于 2026 年收购了 Modern Animal）属于非私募股权（PE）的整合者，并介绍了 Wong 的 Private Equity Vet 和 Independent Vet 地图网站，以及两位离开 Berkeley Dog &amp;amp; Cat 的兽医开设了 Shattuck Animal Care Clinic。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 整个讨论帖对私募股权持压倒性的敌意，许多主人分享了自己或他人的亲身经历或二手故事，称 VCA 及其他连锁机构推销安乐死、拒绝作出诊断，或收取 1,500 美元的扫描费用却不提供治疗。最有实质性的分歧在于标签问题：几位评论者指出，privateequityvet.org 的地图上大多列出的是 Mars 旗下（家族所有，但属于庞大的企业集团）和 Chewy 旗下的诊所，而非真正的私募股权持有的机构，他们认为即便那股「毫无灵魂的资本主义气息」是一样的，准确的分类仍然很重要。两位有内部了解的人重新诠释了成因：一位曾从事医疗诊所并购整合的人士表示，大多数交易之所以发生，是因为年迈的所有者需要退休，而年轻兽医背负着过重的学生贷款、无力买下诊所；另一位则描述了私募股权支持的诊所如何借助共享营销和投资组合规模，在出价上压过独立诊所。其他人则对文章的框架提出质疑，指出独立诊所也可能很糟、急诊情形下主人根本没有时间货比三家，以及兽医提供最佳（也最昂贵）治疗方案的道义责任，使得推销升级治疗成为可能，而没有任何一位兽医会觉得自己在撒谎。一个很长的子讨论帖争论宠物主人是否「上瘾」因而可被利用，多数人拒绝接受这种说法。提出的解决方案包括反垄断执法、科罗拉多州新设立的兽医专业助理（veterinary professional associate）角色，以及为将诊所出售给个人兽医提供税收激励。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50843227"&gt;packeted&lt;/a&gt;: privateequityvet.org 和 independentvet.com 的创建者现身确认，他就是那位在 Berkeley 失去爱犬的医生，并表示愿意就地图背后的数据与整合研究接受 AMA 提问。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842836"&gt;legitster&lt;/a&gt;: 一位曾在医疗诊所整合公司工作过的人士认为，大多数收购的驱动力来自即将退休的所有者套现离场，以及负债累累的年轻从业者无力入股；他建议将真正有效的解决办法定为税收激励，鼓励把诊所卖给个人兽医。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842581"&gt;zetazzed&lt;/a&gt;: 一位退休兽医讲述了这种伦理困境：兽医必须告知最佳可用治疗方案，因此诊所可以把主人引向 10,000 美元的方案而不是 500 美元的标准方案，而没有任何一位兽医会觉得自己撒了谎。&lt;/li&gt;&lt;/ul&gt;</content>
-  </entry>
-  <entry>
-    <id>tag:hn.due.io,2026:hn-story-50814585-zh-cn</id>
-    <title>OpenWrt：安全支持政策的变更</title>
-    <link rel="alternate" type="text/html" href="https://hn.due.io/zh-cn/2026/12/10/2000/#story-20"/>
-    <published>2026-12-10T19:59:40+00:00</published>
-    <updated>2026-12-10T19:59:40+00:00</updated>
-    <content type="html">&lt;p&gt;&lt;em&gt;HN 第 22 名 · &lt;a href="https://lists.openwrt.org/pipermail/openwrt-announce/2026-December/000091.html"&gt;lists.openwrt.org&lt;/a&gt; · 62 分 · 19 条评论 · &lt;a href="https://news.ycombinator.com/item?id=50814585"&gt;HN 讨论&lt;/a&gt;&lt;/em&gt;&lt;br&gt;&lt;em&gt;原标题: OpenWrt: Changes to the Security Support Policy&lt;/em&gt;&lt;/p&gt;
-&lt;p&gt;一篇 openwrt-announce 邮件列表的帖子，宣布 OpenWrt 放弃旧规则（每个大版本至少支持一年，或在下个版本发布后再支持六个月），改为只支持当前稳定系列，直到下一个大版本发布。OpenWrt 25.12 是受支持的版本，预计在 2027 年 2 月前后被取代；24.10 已于 2026 年 9 月 EOL，只会有最后一次 24.10.9 收尾构建，而 17.01 到 23.05 早已停止支持。该项目还停止维护 wiki 上的 Security Advisories 列表，指出许多修复从未获得 CVE，并引导需要更长支持的公司转向 Debian LTS 之类的方案，理由是其发布管理团队规模很小且全靠志愿者，以及当前的 CVE 洪流。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;讨论&lt;/strong&gt;: 整个讨论串压倒性地表示同情——用户感谢志愿者，并接受对一个如此规模的项目来说只支持一个版本是现实的结果，有几个人认为 AI 驱动的漏洞发现激增，使得向多个分支回移植补丁的工作量已经与功能开发相当。主要的批评在于缺少任何重叠窗口：人们追问发布当天会怎样，并指出任何不立刻升级的人要么在裸奔，要么在自己的路由器上成了非自愿的早期采用者，而路由器既需要安全又需要可靠。另一项抱怨针对放弃 wiki 的 Security Advisories 列表，一位评论者称其糟糕且没有解释，尽管其他人认为只是人手不够。还有几位用户转到路由器硬件的讨论——改用 Ubiquiti 或运营商提供的设备，或者 OpenWrt One——反复出现的观点是消费级路由器很快就 EOL，正是 OpenWrt 让它们保持有用。&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;值得一读的评论&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842118"&gt;Dunedan&lt;/a&gt;: 提出了该政策没有回答的实际问题：所谓「支持到下一个版本发布」是否意味着每个用户都必须在新大版本发布当天升级才能保持打上补丁？&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50842179"&gt;swinglock&lt;/a&gt;: 回答说这取决于修复是否在大版本之前的某个小版本中发布，并承认在大版本发布后紧接着的一次紧急补丁仍然会迫使用户在大约一周内升级。&lt;/li&gt;&lt;li&gt;&lt;a href="https://news.ycombinator.com/item?id=50841936"&gt;basilikum&lt;/a&gt;: 专门反对放弃 wiki 的 Security Advisories 列表，认为这一变更糟糕且没有解释；有回复将其归因于 CVE 激增之下缺乏人手。&lt;/li&gt;&lt;/ul&gt;</content>
   </entry>
 </feed>
